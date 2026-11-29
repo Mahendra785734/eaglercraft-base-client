@@ -6,6 +6,7 @@ import com.isacofff.clientbase.settings.Setting;
 import com.isacofff.clientbase.utils.ColorUtil;
 import net.minecraft.client.Minecraft;
 import net.lax1dude.eaglercraft.opengl.GlStateManager;
+import net.lax1dude.eaglercraft.opengl.EaglercraftGPU;
 import net.lax1dude.eaglercraft.opengl.WorldRenderer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
@@ -117,9 +118,11 @@ public class PlayerESP extends Module {
         GlStateManager.disableDepth();
         GlStateManager.depthMask(false);
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        EaglercraftGPU.glLineWidth((float) lineWidthSetting.getValue().doubleValue());
     }
 
     private void endRender() {
+        EaglercraftGPU.glLineWidth(1.0F);
         GlStateManager.depthMask(true);
         GlStateManager.enableDepth();
         GlStateManager.enableLighting();
