@@ -468,17 +468,28 @@ public class GuiMainMenu extends GuiScreen {
 		this.drawCenteredString(this.fontRendererObj, "Choose a mode to continue", centerX, menuY + 8, 0xFF8FA0B2);
 
 		int infoWidth = 184;
-		int infoX = this.width - infoWidth - 22;
+		int infoX = menuX + 326;
 		int infoY = Math.max(72, this.height / 2 - 86);
-		drawRect(infoX, infoY, infoX + infoWidth, infoY + 158, 0xD9101722);
-		drawRect(infoX, infoY, infoX + infoWidth, infoY + 2, 0xFF42D6C5);
-		this.drawString(this.fontRendererObj, "CLIENT INFO", infoX + 10, infoY + 12, 0xFF42D6C5);
-		drawRect(infoX + 10, infoY + 27, infoX + infoWidth - 10, infoY + 28, 0xFF354653);
-		this.drawString(this.fontRendererObj, "Status: Ready", infoX + 10, infoY + 39, 0xFFE1E8EF);
-		this.drawString(this.fontRendererObj, "Client: Nesyx", infoX + 10, infoY + 59, 0xFFE1E8EF);
-		this.drawString(this.fontRendererObj, "Version: 1.12.2", infoX + 10, infoY + 79, 0xFFE1E8EF);
-		this.drawString(this.fontRendererObj, "Platform: Eaglercraft", infoX + 10, infoY + 99, 0xFFE1E8EF);
-		this.drawString(this.fontRendererObj, "GUI Key: Right Shift", infoX + 10, infoY + 119, 0xFFE1E8EF);
+		if (infoX + infoWidth > this.width - 12) {
+			infoWidth = Math.max(0, this.width - infoX - 12);
+		}
+		if (infoWidth >= 150) {
+			drawRect(infoX, infoY, infoX + infoWidth, infoY + 158, 0xD9101722);
+			drawRect(infoX, infoY, infoX + infoWidth, infoY + 2, 0xFF42D6C5);
+			this.drawString(this.fontRendererObj, "CLIENT INFO", infoX + 10, infoY + 12, 0xFF42D6C5);
+			drawRect(infoX + 10, infoY + 27, infoX + infoWidth - 10, infoY + 28, 0xFF354653);
+
+			this.drawString(this.fontRendererObj, "STATUS", infoX + 10, infoY + 39, 0xFF8FA7BB);
+			this.drawString(this.fontRendererObj, "READY", infoX + infoWidth - 10 - this.fontRendererObj.getStringWidth("READY"), infoY + 39, 0xFFE1E8EF);
+			this.drawString(this.fontRendererObj, "CLIENT", infoX + 10, infoY + 59, 0xFF8FA7BB);
+			this.drawString(this.fontRendererObj, "NESYX", infoX + infoWidth - 10 - this.fontRendererObj.getStringWidth("NESYX"), infoY + 59, 0xFFE1E8EF);
+			this.drawString(this.fontRendererObj, "VERSION", infoX + 10, infoY + 79, 0xFF8FA7BB);
+			this.drawString(this.fontRendererObj, "1.12.2", infoX + infoWidth - 10 - this.fontRendererObj.getStringWidth("1.12.2"), infoY + 79, 0xFFE1E8EF);
+			this.drawString(this.fontRendererObj, "PLATFORM", infoX + 10, infoY + 99, 0xFF8FA7BB);
+			this.drawString(this.fontRendererObj, "EAGLERCRAFT", infoX + infoWidth - 10 - this.fontRendererObj.getStringWidth("EAGLERCRAFT"), infoY + 99, 0xFFE1E8EF);
+			this.drawString(this.fontRendererObj, "GUI KEY", infoX + 10, infoY + 119, 0xFF8FA7BB);
+			this.drawString(this.fontRendererObj, "RSHIFT", infoX + infoWidth - 10 - this.fontRendererObj.getStringWidth("RSHIFT"), infoY + 119, 0xFFE1E8EF);
+		}
 
 		this.drawString(this.fontRendererObj, "NESYX CLIENT  •  EAGLERCRAFT 1.12.2", 12,
 				this.height - 12, 0xFFB8C7D6);

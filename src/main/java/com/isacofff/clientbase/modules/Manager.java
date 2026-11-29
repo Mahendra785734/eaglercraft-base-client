@@ -14,6 +14,7 @@ public class Manager {
         modules.add(new KillAura());
         modules.add(new TriggerBot());
         modules.add(new ChestESP());
+        modules.add(new PlayerESP());
         modules.add(new Scaffold());
         modules.add(new KyzxxMusic());
         modules.add(new FullBright());

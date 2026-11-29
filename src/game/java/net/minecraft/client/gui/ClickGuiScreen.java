@@ -115,7 +115,7 @@ public class ClickGuiScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 
         this.drawDefaultBackground();
-        fontRendererObj.drawString("KYZXX", 12, 12, 0xFFFFC45C);
+        fontRendererObj.drawString("NESYX", 12, 12, 0xFFFFC45C);
         fontRendererObj.drawString("MODULES", 12, 23, 0xFFB8C1CF);
         drawRect(this.width - 78, 8, this.width - 8, 27, 0xFFB88A3B);
         drawRect(this.width - 77, 9, this.width - 9, 26, 0xF0121722);
@@ -136,7 +136,7 @@ public class ClickGuiScreen extends GuiScreen {
         super.drawScreen(mouseX, mouseY, partialTicks);
 
         drawRect(6, this.height - 19, this.width - 6, this.height - 5, 0xB810141C);
-        fontRendererObj.drawString("KYZXX CLIENT  |  RIGHT CLICK MODULE FOR SETTINGS", 12, this.height - 15, 0xFFFFC45C);
+        fontRendererObj.drawString("NESYX CLIENT  |  RIGHT CLICK MODULE FOR SETTINGS", 12, this.height - 15, 0xFFFFC45C);
         fontRendererObj.drawString("EDIT HUD", this.width / 2 - 28, this.height - 15, 0xFFFFFFFF);
         fontRendererObj.drawString("RSHIFT: GUI", this.width - 78, this.height - 15, 0xFFD7DCE5);
         if (listeningForKeybind != null) {
