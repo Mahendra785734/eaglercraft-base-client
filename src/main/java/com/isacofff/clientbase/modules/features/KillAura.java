@@ -13,18 +13,18 @@ import net.minecraft.util.EnumHand;
 
 import java.util.Random;
 
-/** Configurable KillAura module. */
+/** KillAura with selectable legacy CPS and native 1.12.2 cooldown timing. */
 public class KillAura extends Module {
     private final Minecraft mc = Minecraft.getMinecraft();
     private final Random random = new Random();
     private long lastAttackTime = 0L;
 
+    private final Setting.ModeSetting combatMode =
+            new Setting.ModeSetting("Combat Mode", "1.12.2", "1.12.2", "1.8");
     private final Setting.NumberSetting range =
-            new Setting.NumberSetting("Range", 4.2D, 1.0D, 6.0D, 0.1D);
-    private final Setting.NumberSetting minCPS =
-            new Setting.NumberSetting("Min CPS", 8.0D, 1.0D, 20.0D, 1.0D);
-    private final Setting.NumberSetting maxCPS =
-            new Setting.NumberSetting("Max CPS", 12.0D, 1.0D, 20.0D, 1.0D);
+            new Setting.NumberSetting("Range", 3.8D, 1.0D, 6.0D, 0.1D);
+    private final Setting.NumberSetting cps =
+            new Setting.NumberSetting("CPS", 11.0D, 1.0D, 20.0D, 1.0D);
     private final Setting.BooleanSetting targetPlayers =
             new Setting.BooleanSetting("Target Players", true);
     private final Setting.BooleanSetting targetMobs =
@@ -37,10 +37,10 @@ public class KillAura extends Module {
             new Setting.BooleanSetting("Through Walls", false);
 
     public KillAura() {
-        super("KillAura", "Automatically attacks selected nearby targets", Category.Combat);
+        super("KillAura", "Selectable 1.8 CPS or 1.12.2 cooldown combat timing", Category.Combat);
+        settings.add(combatMode);
         settings.add(range);
-        settings.add(minCPS);
-        settings.add(maxCPS);
+        settings.add(cps);
         settings.add(targetPlayers);
         settings.add(targetMobs);
         settings.add(targetAnimals);
@@ -59,28 +59,31 @@ public class KillAura extends Module {
             return;
         }
 
-        int minimum = Math.max(1, minCPS.getValue().intValue());
-        int maximum = Math.max(minimum, maxCPS.getValue().intValue());
-        int currentCPS = minimum + (maximum > minimum
-                ? random.nextInt(maximum - minimum + 1) : 0);
-        long attackDelay = 1000L / currentCPS;
-        long now = System.currentTimeMillis();
-
-        if (now - lastAttackTime < attackDelay) {
-            return;
+        if ("1.12.2".equals(combatMode.getValue())) {
+            // Use Minecraft's native 1.12.2 attack-strength cooldown.
+            if (mc.player.getCooledAttackStrength(0.0F) < 1.0F) {
+                return;
+            }
+        } else {
+            // Legacy 1.8-style CPS timing, available only when that mode is selected.
+            int attacksPerSecond = Math.max(1, cps.getValue().intValue());
+            long attackDelay = 1000L / attacksPerSecond;
+            long now = System.currentTimeMillis();
+            if (now - lastAttackTime < attackDelay) {
+                return;
+            }
+            lastAttackTime = now;
         }
 
         mc.playerController.attackEntity(mc.player, target);
         if (swingArm.getValue()) {
             mc.player.swingArm(EnumHand.MAIN_HAND);
         }
-        lastAttackTime = now;
     }
 
     private EntityLivingBase findBestTarget() {
         EntityLivingBase closest = null;
-        double maxDistanceSq = range.getValue() * range.getValue();
-        double closestDistanceSq = maxDistanceSq;
+        double closestDistanceSq = range.getValue() * range.getValue();
 
         for (Entity entity : mc.world.loadedEntityList) {
             if (!(entity instanceof EntityLivingBase)) {
@@ -118,5 +121,10 @@ public class KillAura extends Module {
             return targetAnimals.getValue();
         }
         return false;
+    }
+
+    @Override
+    public void onDisable() {
+        lastAttackTime = 0L;
     }
 }
