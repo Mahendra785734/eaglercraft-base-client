@@ -33,6 +33,15 @@ public final class ColorUtil {
                 | Math.round(b * 255.0F) | 0xFF000000;
     }
 
+    public static float[] getRGBA(int hexColor) {
+        float alpha = ((hexColor >>> 24) & 255) / 255.0F;
+        float red = ((hexColor >>> 16) & 255) / 255.0F;
+        float green = ((hexColor >>> 8) & 255) / 255.0F;
+        float blue = (hexColor & 255) / 255.0F;
+        if (alpha == 0.0F) alpha = 1.0F;
+        return new float[] { red, green, blue, alpha };
+    }
+
     private static float clamp(float value) {
         return value < 0.0F ? 0.0F : (value > 1.0F ? 1.0F : value);
     }
