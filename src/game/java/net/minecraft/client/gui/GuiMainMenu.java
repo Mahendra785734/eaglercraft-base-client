@@ -6,8 +6,6 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 
 import net.lax1dude.eaglercraft.EagRuntime;
@@ -42,8 +40,6 @@ import net.peyton.eagler.gui.GuiCredits;
 import net.lax1dude.eaglercraft.profile.*;
 
 public class GuiMainMenu extends GuiScreen {
-	private static int kyzxxBackgroundStyle = 0;
-	private static final String[] KYZXX_BACKGROUNDS = new String[] { "WINTER", "AURORA", "STARS", "SUNSET", "CYBER", "NEBULA" };
 	private static final EaglercraftRandom RANDOM = new EaglercraftRandom();
 
 	/** Counts the number of screen updates. */
@@ -165,33 +161,20 @@ public class GuiMainMenu extends GuiScreen {
 		backgroundTexture2 = this.mc.getTextureManager().getDynamicTextureLocation("background", viewportTexture2);
 		this.field_193978_M = this.fontRendererObj.getStringWidth("Resources copyright Mojang AB");
 		this.field_193979_N = this.width - this.field_193978_M - 2;
-		Calendar calendar = Calendar.getInstance();
-		calendar.setTime(new Date());
-		if (calendar.get(2) + 1 == 12 && calendar.get(5) == 24) {
-			this.splashText = I18n.format("eaglercraft.splashes.xmas");
-		} else if (calendar.get(2) + 1 == 1 && calendar.get(5) == 1) {
-			this.splashText = I18n.format("eaglercraft.splashes.newyear");
-		} else if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31) {
-			this.splashText = I18n.format("eaglercraft.splashes.halloween");
-		}
-		int menuX = Math.max(22, this.width / 2 - 270);
-		int menuY = this.height / 2 - 48;
-		if (this.mc.isDemo()) this.addDemoButtons(menuY, 36);
-		else this.addSingleplayerMultiplayerButtons(menuY, 36);
+		int menuX = this.width / 2 - 145;
+		int menuY = this.height / 2 - 54;
+		if (this.mc.isDemo()) this.addDemoButtons(menuY, 40);
+		else this.addSingleplayerMultiplayerButtons(menuY, 40);
 		for (int n = 0; n < this.buttonList.size(); ++n) {
 			GuiButton b = (GuiButton)this.buttonList.get(n);
 			if (b.id == 1 || b.id == 2 || b.id == 14 || b.id == 11 || b.id == 12) {
 				int order = b.id == 1 || b.id == 11 ? 0 : (b.id == 2 || b.id == 12 ? 1 : 2);
-				b.xPosition = menuX;
-				b.yPosition = menuY + order * 38;
-				b.width = 218;
-				b.height = 30;
+				b.xPosition = menuX; b.yPosition = menuY + order * 40;
+				b.width = 290; b.height = 32;
 			}
 		}
-		this.buttonList.add(new GuiButton(0, menuX, menuY + 126, 104, 26, I18n.format("menu.options")));
-		this.buttonList.add(new GuiButton(4, menuX + 114, menuY + 126, 104, 26, "Cosmetics"));
-		this.buttonList.add(new GuiButton(15, menuX, menuY + 164, 218, 26,
-				"BACKGROUND: " + KYZXX_BACKGROUNDS[kyzxxBackgroundStyle]));
+		this.buttonList.add(new GuiButton(0, menuX, menuY + 132, 141, 28, I18n.format("menu.options")));
+		this.buttonList.add(new GuiButton(4, menuX + 149, menuY + 132, 141, 28, "Edit Profile"));
 		this.buttonList.add(new GuiButtonLanguage(5, 12, this.height - 28));
 	}
 
@@ -466,46 +449,43 @@ public class GuiMainMenu extends GuiScreen {
 		this.renderSkybox(mouseX, mouseY, partialTicks);
 		GlStateManager.enableAlpha();
 		this.drawGradientRect(0, 0, this.width, this.height, 0x44101825, 0xCC080B12);
-		this.drawGradientRect(0, 0, this.width, this.height, 0x00000000, 0x99000000);
-		this.drawKyzxxWinterOverlay();
+		this.drawGradientRect(0, 0, this.width, this.height, 0x00000000, 0x66000000);
 
-		int menuX = Math.max(22, this.width / 2 - 270);
-		int menuY = this.height / 2 - 48;
-		int panelBottom = menuY + 214;
-		drawRect(menuX - 20, menuY - 20, menuX + 238, panelBottom, 0xD10D121B);
-		drawRect(menuX - 20, menuY - 20, menuX + 238, menuY - 16, 0xFFFFC15A);
-		drawRect(menuX - 20, menuY - 16, menuX - 18, panelBottom, 0xFF8B6538);
-		drawRect(menuX + 236, menuY - 16, menuX + 238, panelBottom, 0xFF343D4A);
-		drawRect(menuX - 20, panelBottom - 3, menuX + 238, panelBottom, 0xFF79552E);
+		int centerX = this.width / 2;
+		int menuX = centerX - 145;
+		int menuY = this.height / 2 - 54;
+		int panelBottom = menuY + 170;
 
-		this.drawString(this.fontRendererObj, "KYZXX", menuX, menuY, 0xFFFFC15A);
-		this.drawString(this.fontRendererObj, "CLIENT", menuX + 43, menuY, 0xFFF2F4F8);
-		this.drawString(this.fontRendererObj, "EAGLERCRAFT 1.12.2", menuX + 1, menuY + 13, 0xFF8F9AAA);
-		this.drawString(this.fontRendererObj, "Welcome back, " + this.mc.getSession().getProfile().getName(),
-				menuX, menuY + 31, 0xFFCBD3DF);
-		this.drawString(this.fontRendererObj, "PLAY", menuX, menuY + 52, 0xFFFFC15A);
-		this.drawString(this.fontRendererObj, "Choose where you want to play", menuX + 36, menuY + 52,
-				0xFF8994A4);
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(centerX, Math.max(28, this.height / 2 - 178), 0.0F);
+		GlStateManager.scale(2.25F, 2.25F, 1.0F);
+		this.drawCenteredString(this.fontRendererObj, "NESYX CLIENT", 0, 0, 0xFFF2F7FF);
+		GlStateManager.popMatrix();
+		this.drawCenteredString(this.fontRendererObj, "EAGLERCRAFT 1.12.2  |  CLIENT EDITION",
+				centerX, Math.max(52, this.height / 2 - 150), 0xFF8FA7BB);
 
-		int avatarX = Math.min(this.width - 82, this.width / 2 + 210);
-		int avatarY = this.height / 2 + 72;
-		drawRect(avatarX - 66, avatarY - 132, avatarX + 66, avatarY + 42, 0x7510141D);
-		drawRect(avatarX - 66, avatarY - 132, avatarX + 66, avatarY - 130, 0xAAFFC15A);
-		this.drawCenteredString(this.fontRendererObj, "PLAYER PROFILE", avatarX, avatarY - 120, 0xFFE7B66B);
-		SkinModel activeSkinModel = EaglerProfile.getActiveSkinModel();
-		if (activeSkinModel == null) activeSkinModel = SkinModel.STEVE;
-		ResourceLocation activeSkinTexture = EaglerProfile.getActiveSkinResourceLocation();
-		SkinPreviewRenderer.renderPreview(avatarX, avatarY, avatarX, avatarY, false,
-				activeSkinModel, activeSkinTexture, null);
-		this.drawCenteredString(this.fontRendererObj, this.mc.getSession().getProfile().getName(),
-				avatarX, avatarY + 22, 0xFFF2F4F8);
-		String activeModelName = activeSkinModel.highPoly != null && !this.mc.gameSettings.enableFNAWSkins
-				? "STEVE FALLBACK" : activeSkinModel.name().replace('_', ' ');
-		this.drawCenteredString(this.fontRendererObj, "MODEL: " + activeModelName,
-				avatarX, avatarY + 33, 0xFFE7B66B);
+		drawRect(menuX - 18, menuY - 18, menuX + 308, panelBottom, 0xD9101722);
+		drawRect(menuX - 18, menuY - 18, menuX + 308, menuY - 16, 0xFF42D6C5);
+		drawRect(menuX - 18, menuY - 16, menuX - 16, panelBottom, 0xFF267F82);
+		this.drawCenteredString(this.fontRendererObj, "WELCOME BACK, "
+				+ this.mc.getSession().getProfile().getName(), centerX, menuY - 7, 0xFFE2EBF4);
+		this.drawCenteredString(this.fontRendererObj, "Choose a mode to continue", centerX, menuY + 8, 0xFF8FA0B2);
 
-		this.drawString(this.fontRendererObj, "KYZXX CLIENT  •  EAGLERCRAFT 1.12.2", 12,
-				this.height - 12, 0xFFB8C1CE);
+		int infoWidth = 184;
+		int infoX = this.width - infoWidth - 22;
+		int infoY = Math.max(72, this.height / 2 - 86);
+		drawRect(infoX, infoY, infoX + infoWidth, infoY + 158, 0xD9101722);
+		drawRect(infoX, infoY, infoX + infoWidth, infoY + 2, 0xFF42D6C5);
+		this.drawString(this.fontRendererObj, "CLIENT INFO", infoX + 10, infoY + 12, 0xFF42D6C5);
+		drawRect(infoX + 10, infoY + 27, infoX + infoWidth - 10, infoY + 28, 0xFF354653);
+		this.drawString(this.fontRendererObj, "Status: Ready", infoX + 10, infoY + 39, 0xFFE1E8EF);
+		this.drawString(this.fontRendererObj, "Client: Nesyx", infoX + 10, infoY + 59, 0xFFE1E8EF);
+		this.drawString(this.fontRendererObj, "Version: 1.12.2", infoX + 10, infoY + 79, 0xFFE1E8EF);
+		this.drawString(this.fontRendererObj, "Platform: Eaglercraft", infoX + 10, infoY + 99, 0xFFE1E8EF);
+		this.drawString(this.fontRendererObj, "GUI Key: Right Shift", infoX + 10, infoY + 119, 0xFFE1E8EF);
+
+		this.drawString(this.fontRendererObj, "NESYX CLIENT  •  EAGLERCRAFT 1.12.2", 12,
+				this.height - 12, 0xFFB8C7D6);
 		this.drawString(this.fontRendererObj, "Resources copyright Mojang AB", this.field_193979_N,
 				this.height - 10, -1);
 
@@ -513,19 +493,19 @@ public class GuiMainMenu extends GuiScreen {
 		for (int i = 0; i < this.buttonList.size(); ++i) {
 			GuiButton button = (GuiButton) this.buttonList.get(i);
 			if (button.id == 1 || button.id == 2 || button.id == 14 || button.id == 11
-					|| button.id == 12 || button.id == 0 || button.id == 4 || button.id == 15) {
-				this.drawKyzxxMenuButton(button, mouseX, mouseY);
+					|| button.id == 12 || button.id == 0 || button.id == 4) {
+				this.drawNesyxMenuButton(button, mouseX, mouseY);
 			}
 		}
 	}
 
-	private void drawKyzxxMenuButton(GuiButton button, int mouseX, int mouseY) {
+	private void drawNesyxMenuButton(GuiButton button, int mouseX, int mouseY) {
 		if (!button.visible) return;
 		boolean hovered = mouseX >= button.xPosition && mouseY >= button.yPosition
 				&& mouseX < button.xPosition + button.width && mouseY < button.yPosition + button.height;
-		int background = !button.enabled ? 0xB8141922 : (hovered ? 0xF0443825 : 0xE51A222E);
-		int accent = !button.enabled ? 0xFF59616D : (hovered ? 0xFFFFD17C : 0xFFB88643);
-		int text = !button.enabled ? 0xFF7D8795 : (hovered ? 0xFFFFDFA8 : 0xFFF0F3F8);
+		int background = !button.enabled ? 0xB8141922 : (hovered ? 0xF0273B46 : 0xE51A2530);
+		int accent = !button.enabled ? 0xFF59616D : (hovered ? 0xFF70E5D6 : 0xFF35B9B1);
+		int text = !button.enabled ? 0xFF7D8795 : (hovered ? 0xFFFFFFFF : 0xFFEAF2F8);
 		drawRect(button.xPosition, button.yPosition, button.xPosition + button.width,
 				button.yPosition + button.height, background);
 		drawRect(button.xPosition, button.yPosition, button.xPosition + 3,
@@ -536,84 +516,6 @@ public class GuiMainMenu extends GuiScreen {
 				button.xPosition + button.width / 2, button.yPosition + (button.height - 8) / 2, text);
 	}
 
-	private void drawKyzxxWinterOverlay() {
-		long time = Minecraft.getSystemTime();
-		int style = kyzxxBackgroundStyle;
-		if (style == 0) {
-			for (int n = 0; n < 72; ++n) {
-				int x = (int) ((n * 97L + time / (25L + n % 5)) % Math.max(1, this.width));
-				int y = (int) ((n * 53L + time / (18L + n % 7)) % Math.max(1, this.height));
-				int size = n % 6 == 0 ? 3 : 2;
-				drawRect(x, y, x + size, y + size, 0xDDEAF4FF);
-			}
-			int sx = 28;
-			int sy = Math.max(118, this.height - 72);
-			drawRect(sx + 4, sy + 24, sx + 22, sy + 42, 0xFFF4F7FA);
-			drawRect(sx + 6, sy + 12, sx + 20, sy + 28, 0xFFF4F7FA);
-			drawRect(sx + 8, sy + 2, sx + 18, sy + 15, 0xFFF4F7FA);
-			drawRect(sx + 7, sy - 3, sx + 19, sy + 2, 0xFFB52D32);
-			drawRect(sx + 7, sy - 8, sx + 19, sy - 3, 0xFF20242C);
-			drawRect(sx + 8, sy + 17, sx + 20, sy + 20, 0xFFB52D32);
-			drawRect(sx + 12, sy + 7, sx + 14, sy + 9, 0xFF252A32);
-			drawRect(sx + 12, sy + 14, sx + 14, sy + 16, 0xFF252A32);
-			drawRect(sx + 12, sy + 25, sx + 14, sy + 27, 0xFF252A32);
-			drawRect(sx + 12, sy + 31, sx + 14, sy + 33, 0xFF252A32);
-		} else if (style == 1) {
-			for (int n = 0; n < 8; ++n) {
-				int y = 35 + n * 18 + (int)(Math.sin((time / 900.0D) + n) * 7.0D);
-				drawRect(0, y, this.width, y + 9, n % 2 == 0 ? 0x2635D6A4 : 0x263A83D8);
-			}
-			for (int n = 0; n < 55; ++n) {
-				int x = (n * 137 + 29) % Math.max(1, this.width);
-				int y = (n * 71 + 11) % Math.max(1, this.height);
-				drawRect(x, y, x + 2, y + 2, 0xBFE8F5FF);
-			}
-		} else if (style == 2) {
-			for (int n = 0; n < 110; ++n) {
-				int x = (n * 97 + 17) % Math.max(1, this.width);
-				int y = (n * 53 + 9) % Math.max(1, this.height);
-				int size = (n % 9 == 0 && (time / 500L) % 2L == 0L) ? 3 : 1;
-				drawRect(x, y, x + size, y + size, n % 3 == 0 ? 0xFFE7D9FF : 0xFFC9D9F0);
-			}
-			drawRect(this.width - 100, 75, this.width - 72, 103, 0x55FFFFFF);
-			drawRect(this.width - 94, 69, this.width - 78, 109, 0x55FFFFFF);
-		} else if (style == 3) {
-			for (int n = 0; n < this.height; n += 5) {
-				float t = n / (float)Math.max(1, this.height);
-				int red = (int)(35 + 170 * t);
-				int green = (int)(30 + 75 * (1.0F - t));
-				int blue = (int)(90 + 65 * (1.0F - t));
-				drawRect(0, n, this.width, n + 5, 0x33000000 | red << 16 | green << 8 | blue);
-			}
-			for (int n = 0; n < 34; ++n) {
-				int x = (n * 83 + 13) % Math.max(1, this.width);
-				int y = (n * 41 + 23) % Math.max(1, this.height);
-				drawRect(x, y, x + 2, y + 2, 0xCCFFE0C2);
-			}
-		} else if (style == 4) {
-			for (int x = 0; x < this.width; x += 24) drawRect(x, 0, x + 1, this.height, 0x2238D9C5);
-			for (int y = 0; y < this.height; y += 24) drawRect(0, y, this.width, y + 1, 0x2238D9C5);
-			for (int n = 0; n < 42; ++n) {
-				int x = (n * 67 + (int)(time / 18L)) % Math.max(1, this.width);
-				int y = (n * 47 + (int)(time / 27L)) % Math.max(1, this.height);
-				drawRect(x, y, x + 3, y + 3, 0xAA45E6D2);
-			}
-		} else {
-			for (int n = 0; n < 90; ++n) {
-				int x = (n * 113 + 19) % Math.max(1, this.width);
-				int y = (n * 61 + 31) % Math.max(1, this.height);
-				int size = n % 7 == 0 ? 4 : 2;
-				drawRect(x, y, x + size, y + size, n % 2 == 0 ? 0x887B63D9 : 0x8874A9E8);
-			}
-		}
-		String username = this.mc.getSession().getProfile().getName();
-		int nameWidth = Math.min(150, this.fontRendererObj.getStringWidth(username));
-		int chipLeft = this.width - nameWidth - 25;
-		drawRect(chipLeft, 12, this.width - 10, 35, 0xC810141C);
-		this.fontRendererObj.drawString(username, chipLeft + 8, 20, 0xFFFFFFFF);
-
-
-	}
 	/**
 	 * Called when the mouse is clicked. Args : mouseX, mouseY, clickedButton
 	 */
