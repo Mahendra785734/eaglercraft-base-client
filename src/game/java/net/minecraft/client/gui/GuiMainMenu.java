@@ -169,12 +169,12 @@ public class GuiMainMenu extends GuiScreen {
 			GuiButton b = (GuiButton)this.buttonList.get(n);
 			if (b.id == 1 || b.id == 2 || b.id == 14 || b.id == 11 || b.id == 12) {
 				int order = b.id == 1 || b.id == 11 ? 0 : (b.id == 2 || b.id == 12 ? 1 : 2);
-				b.xPosition = menuX; b.yPosition = menuY + order * 40;
+				b.xPosition = menuX; b.yPosition = menuY + 34 + order * 40;
 				b.width = 290; b.height = 32;
 			}
 		}
-		this.buttonList.add(new GuiButton(0, menuX, menuY + 132, 141, 28, I18n.format("menu.options")));
-		this.buttonList.add(new GuiButton(4, menuX + 149, menuY + 132, 141, 28, "Edit Profile"));
+		this.buttonList.add(new GuiButton(0, menuX, menuY + 154, 141, 28, I18n.format("menu.options")));
+		this.buttonList.add(new GuiButton(4, menuX + 149, menuY + 154, 141, 28, "Edit Profile"));
 		this.buttonList.add(new GuiButtonLanguage(5, 12, this.height - 28));
 	}
 
@@ -454,7 +454,7 @@ public class GuiMainMenu extends GuiScreen {
 		int centerX = this.width / 2;
 		int menuX = centerX - 145;
 		int menuY = this.height / 2 - 54;
-		int panelBottom = menuY + 170;
+		int panelBottom = menuY + 192;
 
 		GlStateManager.pushMatrix();
 		GlStateManager.translate(centerX, Math.max(28, this.height / 2 - 178), 0.0F);
