@@ -1256,6 +1256,14 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			}
 		}
 
+		// Client-side PlayerESP overlay.
+		if (pass == 2 && com.isacofff.clientbase.Client.manager != null) {
+			com.isacofff.clientbase.modules.Module playerEsp = com.isacofff.clientbase.Client.manager.getModuleByName("PlayerESP");
+			if (playerEsp instanceof com.isacofff.clientbase.modules.features.PlayerESP) {
+				((com.isacofff.clientbase.modules.features.PlayerESP) playerEsp).onRender3D(partialTicks);
+			}
+		}
+
 		if (this.renderHand) {
 			GlStateManager.clear(256);
 			this.renderHand(partialTicks, pass);
