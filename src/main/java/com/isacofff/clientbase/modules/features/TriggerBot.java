@@ -9,47 +9,51 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.EntityMob;
 import net.minecraft.entity.passive.EntityAnimal;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemAxe;
-import net.minecraft.item.ItemSword;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.RayTraceResult;
 
-import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Crosshair-triggered attack helper for integrated singleplayer testing only.
- * It intentionally does not automate attacks on multiplayer servers.
+ * Crosshair-triggered attack helper. Kept restricted to integrated
+ * singleplayer testing; it does not automate attacks on multiplayer servers.
  */
 public class TriggerBot extends Module {
     private final Minecraft mc = Minecraft.getMinecraft();
-    private final Random random = new Random();
-    private long lastClickTime = 0L;
-    private long nextDelay = 0L;
 
+    private final Setting.BooleanSetting useCooldown =
+            new Setting.BooleanSetting("1.9+ Cooldown", true);
     private final Setting.NumberSetting minCPS =
             new Setting.NumberSetting("Min CPS", 8.0D, 1.0D, 20.0D, 0.5D);
     private final Setting.NumberSetting maxCPS =
             new Setting.NumberSetting("Max CPS", 12.0D, 1.0D, 20.0D, 0.5D);
-    private final Setting.BooleanSetting useCooldown =
-            new Setting.BooleanSetting("1.12 Cooldown", true);
-    private final Setting.BooleanSetting weaponOnly =
-            new Setting.BooleanSetting("Weapon Only", false);
     private final Setting.BooleanSetting targetPlayers =
             new Setting.BooleanSetting("Players", true);
     private final Setting.BooleanSetting targetMobs =
             new Setting.BooleanSetting("Mobs", false);
     private final Setting.BooleanSetting targetAnimals =
             new Setting.BooleanSetting("Animals", false);
+    private final Setting.BooleanSetting ignoreInvisible =
+            new Setting.BooleanSetting("Ignore Invisible", true);
+
+    private long lastAttackTime;
+    private long nextDelay;
 
     public TriggerBot() {
-        super("TriggerBot", "Crosshair-triggered attacks for integrated singleplayer testing", Category.Combat);
+        super("TriggerBot", "Automatically attacks entities you look at.", Category.Combat);
+        settings.add(useCooldown);
         settings.add(minCPS);
         settings.add(maxCPS);
-        settings.add(useCooldown);
-        settings.add(weaponOnly);
         settings.add(targetPlayers);
         settings.add(targetMobs);
         settings.add(targetAnimals);
+        settings.add(ignoreInvisible);
+    }
+
+    @Override
+    public void onEnable() {
+        lastAttackTime = 0L;
+        updateDelay();
     }
 
     @Override
@@ -59,73 +63,71 @@ public class TriggerBot extends Module {
             return;
         }
 
-        if (weaponOnly.getValue() && !isHoldingWeapon()) {
+        RayTraceResult objectMouseOver = mc.objectMouseOver;
+        if (objectMouseOver == null
+                || objectMouseOver.typeOfHit != RayTraceResult.Type.ENTITY
+                || objectMouseOver.entityHit == null) {
             return;
         }
 
-        RayTraceResult hit = mc.objectMouseOver;
-        if (hit == null || hit.typeOfHit != RayTraceResult.Type.ENTITY || hit.entityHit == null) {
-            return;
-        }
-
-        Entity target = hit.entityHit;
+        Entity target = objectMouseOver.entityHit;
         if (!isValidTarget(target)) {
             return;
         }
 
         if (useCooldown.getValue()) {
             if (mc.player.getCooledAttackStrength(0.0F) >= 1.0F) {
-                executeSwing(target);
+                attackEntity(target);
             }
         } else {
             long now = System.currentTimeMillis();
-            if (now - lastClickTime >= nextDelay) {
-                executeSwing(target);
-                lastClickTime = now;
-                updateNextDelay();
+            if (now - lastAttackTime >= nextDelay) {
+                attackEntity(target);
+                lastAttackTime = now;
+                updateDelay();
             }
         }
     }
 
-    private void executeSwing(Entity target) {
+    private void attackEntity(Entity target) {
         mc.playerController.attackEntity(mc.player, target);
         mc.player.swingArm(EnumHand.MAIN_HAND);
     }
 
-    private void updateNextDelay() {
-        double minimum = Math.min(minCPS.getValue(), maxCPS.getValue());
-        double maximum = Math.max(minCPS.getValue(), maxCPS.getValue());
-        double cps = minimum + (maximum - minimum) * random.nextDouble();
-        nextDelay = (long) (1000.0D / Math.max(1.0D, cps));
-    }
-
-    private boolean isHoldingWeapon() {
-        if (mc.player.getHeldItemMainhand().isEmpty()) {
-            return false;
-        }
-        return mc.player.getHeldItemMainhand().getItem() instanceof ItemSword
-                || mc.player.getHeldItemMainhand().getItem() instanceof ItemAxe;
-    }
-
     private boolean isValidTarget(Entity entity) {
-        if (!(entity instanceof EntityLivingBase) || entity == mc.player || !entity.isEntityAlive()) {
+        if (!(entity instanceof EntityLivingBase) || entity == mc.player) {
             return false;
         }
-        if (entity instanceof EntityPlayer) {
+
+        EntityLivingBase living = (EntityLivingBase) entity;
+        if (living.isDead || living.getHealth() <= 0.0F) {
+            return false;
+        }
+        if (ignoreInvisible.getValue() && living.isInvisible()) {
+            return false;
+        }
+        if (living instanceof EntityPlayer) {
             return targetPlayers.getValue();
         }
-        if (entity instanceof EntityMob) {
+        if (living instanceof EntityMob) {
             return targetMobs.getValue();
         }
-        if (entity instanceof EntityAnimal) {
+        if (living instanceof EntityAnimal) {
             return targetAnimals.getValue();
         }
         return false;
     }
 
+    private void updateDelay() {
+        double min = Math.min(minCPS.getValue(), maxCPS.getValue());
+        double max = Math.max(minCPS.getValue(), maxCPS.getValue());
+        double cps = min == max ? min : ThreadLocalRandom.current().nextDouble(min, max);
+        nextDelay = (long) (1000.0D / cps);
+    }
+
     @Override
     public void onDisable() {
-        lastClickTime = 0L;
+        lastAttackTime = 0L;
         nextDelay = 0L;
     }
 }
