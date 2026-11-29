@@ -13,10 +13,7 @@ import net.minecraft.util.EnumHand;
 
 import java.util.Random;
 
-/**
- * Local target-practice helper. It is deliberately restricted to integrated
- * singleplayer worlds and requires Private Test Mode to be enabled.
- */
+/** Configurable KillAura module. */
 public class KillAura extends Module {
     private final Minecraft mc = Minecraft.getMinecraft();
     private final Random random = new Random();
@@ -38,11 +35,9 @@ public class KillAura extends Module {
             new Setting.BooleanSetting("Swing Arm", true);
     private final Setting.BooleanSetting throughWalls =
             new Setting.BooleanSetting("Through Walls", false);
-    private final Setting.BooleanSetting privateTestMode =
-            new Setting.BooleanSetting("Private Test Mode", false);
 
     public KillAura() {
-        super("KillAura", "Singleplayer-only automated target practice", Category.Combat);
+        super("KillAura", "Automatically attacks selected nearby targets", Category.Combat);
         settings.add(range);
         settings.add(minCPS);
         settings.add(maxCPS);
@@ -51,18 +46,18 @@ public class KillAura extends Module {
         settings.add(targetAnimals);
         settings.add(swingArm);
         settings.add(throughWalls);
-        settings.add(privateTestMode);
     }
 
     @Override
     public void onUpdate() {
-        if (!isEnabled() || !privateTestMode.getValue() || !mc.isSingleplayer()
-                || mc.player == null || mc.world == null || mc.currentScreen != null) {
+        if (!isEnabled() || mc.player == null || mc.world == null) {
             return;
         }
 
         EntityLivingBase target = findBestTarget();
-        if (target == null) return;
+        if (target == null) {
+            return;
+        }
 
         int minimum = Math.max(1, minCPS.getValue().intValue());
         int maximum = Math.max(minimum, maxCPS.getValue().intValue());
@@ -71,7 +66,9 @@ public class KillAura extends Module {
         long attackDelay = 1000L / currentCPS;
         long now = System.currentTimeMillis();
 
-        if (now - lastAttackTime < attackDelay) return;
+        if (now - lastAttackTime < attackDelay) {
+            return;
+        }
 
         mc.playerController.attackEntity(mc.player, target);
         if (swingArm.getValue()) {
@@ -86,12 +83,20 @@ public class KillAura extends Module {
         double closestDistanceSq = maxDistanceSq;
 
         for (Entity entity : mc.world.loadedEntityList) {
-            if (!(entity instanceof EntityLivingBase)) continue;
-            EntityLivingBase living = (EntityLivingBase) entity;
+            if (!(entity instanceof EntityLivingBase)) {
+                continue;
+            }
 
-            if (living == mc.player || living.isDead || living.getHealth() <= 0.0F) continue;
-            if (!isSelectedType(living)) continue;
-            if (!throughWalls.getValue() && !mc.player.canEntityBeSeen(living)) continue;
+            EntityLivingBase living = (EntityLivingBase) entity;
+            if (living == mc.player || living.isDead || living.getHealth() <= 0.0F) {
+                continue;
+            }
+            if (!isSelectedType(living)) {
+                continue;
+            }
+            if (!throughWalls.getValue() && !mc.player.canEntityBeSeen(living)) {
+                continue;
+            }
 
             double distanceSq = mc.player.getDistanceSqToEntity(living);
             if (distanceSq <= closestDistanceSq) {
@@ -103,9 +108,15 @@ public class KillAura extends Module {
     }
 
     private boolean isSelectedType(EntityLivingBase entity) {
-        if (entity instanceof EntityPlayer) return targetPlayers.getValue();
-        if (entity instanceof EntityMob) return targetMobs.getValue();
-        if (entity instanceof EntityAnimal) return targetAnimals.getValue();
+        if (entity instanceof EntityPlayer) {
+            return targetPlayers.getValue();
+        }
+        if (entity instanceof EntityMob) {
+            return targetMobs.getValue();
+        }
+        if (entity instanceof EntityAnimal) {
+            return targetAnimals.getValue();
+        }
         return false;
     }
 }
