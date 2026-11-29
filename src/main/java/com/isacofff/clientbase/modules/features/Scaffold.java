@@ -177,9 +177,9 @@ public class Scaffold extends Module {
     }
 
     private float[] getRotations(Vec3d vec) {
-        double diffX = vec.x - mc.player.posX;
-        double diffY = vec.y - (mc.player.posY + mc.player.getEyeHeight());
-        double diffZ = vec.z - mc.player.posZ;
+        double diffX = vec.xCoord - mc.player.posX;
+        double diffY = vec.yCoord - (mc.player.posY + mc.player.getEyeHeight());
+        double diffZ = vec.zCoord - mc.player.posZ;
         double horizontal = MathHelper.sqrt(diffX * diffX + diffZ * diffZ);
         float yaw = (float) (Math.atan2(diffZ, diffX) * 180.0D / Math.PI) - 90.0F;
         float pitch = (float) -(Math.atan2(diffY, horizontal) * 180.0D / Math.PI);
