@@ -248,11 +248,7 @@ public class GuiMainMenu extends GuiScreen {
 		if (button.id == 14) {
 			this.mc.displayGuiScreen(new GuiCredits(this, "/assets/eagler/credits.txt"));
 		}
-
-		if (button.id == 15) {
-			kyzxxBackgroundStyle = (kyzxxBackgroundStyle + 1) % KYZXX_BACKGROUNDS.length;
-			button.displayString = "BACKGROUND: " + KYZXX_BACKGROUNDS[kyzxxBackgroundStyle];
-		}
+ 
 	}
 
 	public void confirmClicked(boolean result, int id) {
