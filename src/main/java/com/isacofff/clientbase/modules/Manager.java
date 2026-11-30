@@ -28,6 +28,7 @@ public class Manager {
         modules.add(new AutoTool());
         modules.add(new HotbarRefill());
         modules.add(new ChatModifier());
+        modules.add(new FakePlayer());
         modules.add(new Tracers());
         modules.add(new SkyColor());
         modules.add(new ESP());
