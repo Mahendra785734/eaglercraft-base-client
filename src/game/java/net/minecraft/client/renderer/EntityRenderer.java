@@ -1677,7 +1677,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.fogColorBlue = f7;
 		}
 
-		GlStateManager.clearColor(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 0.0F);
+		com.isacofff.clientbase.modules.features.SkyColor skyColorModule=com.isacofff.clientbase.Client.manager==null?null:com.isacofff.clientbase.Client.manager.getModule(com.isacofff.clientbase.modules.features.SkyColor.class);
+        if(skyColorModule!=null&&skyColorModule.isEnabled()){this.fogColorRed=skyColorModule.getRed();this.fogColorGreen=skyColorModule.getGreen();this.fogColorBlue=skyColorModule.getBlue();}
+        GlStateManager.clearColor(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 0.0F);
 	}
 
 	/**
@@ -1748,6 +1750,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
         GlStateManager.enableColorMaterial();
         GlStateManager.enableFog();
+        com.isacofff.clientbase.modules.features.SkyColor skyColorFogModule=com.isacofff.clientbase.Client.manager==null?null:com.isacofff.clientbase.Client.manager.getModule(com.isacofff.clientbase.modules.features.SkyColor.class);
+        if(skyColorFogModule!=null&&skyColorFogModule.isEnabled()&&!skyColorFogModule.isFogEnabled())GlStateManager.disableFog();
 	}
 
 	public void func_191514_d(boolean p_191514_1_) {

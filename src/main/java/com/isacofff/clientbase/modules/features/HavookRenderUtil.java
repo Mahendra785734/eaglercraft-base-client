@@ -92,4 +92,14 @@ final class HavookRenderUtil {
         w.pos(x1,y1,z1).color(r,g,b,a).endVertex();
         w.pos(x2,y2,z2).color(r,g,b,a).endVertex();
     }
+    static void drawTracer(Entity target,float partialTicks,boolean toHead,int rgb){
+        Minecraft mc=Minecraft.getMinecraft();if(mc==null||mc.player==null||mc.getRenderViewEntity()==null||target==null)return;
+        double rx=mc.getRenderManager().viewerPosX,ry=mc.getRenderManager().viewerPosY,rz=mc.getRenderManager().viewerPosZ;
+        net.minecraft.util.math.Vec3d eyes=mc.getRenderViewEntity().getPositionEyes(partialTicks);
+        double tx=target.lastTickPosX+(target.posX-target.lastTickPosX)*partialTicks,ty=target.lastTickPosY+(target.posY-target.lastTickPosY)*partialTicks,tz=target.lastTickPosZ+(target.posZ-target.lastTickPosZ)*partialTicks;if(toHead)ty+=target.height;
+        float r=((rgb>>16)&255)/255F,g=((rgb>>8)&255)/255F,b=(rgb&255)/255F;
+        GlStateManager.pushMatrix();GlStateManager.enableBlend();GlStateManager.tryBlendFuncSeparate(770,771,1,0);GlStateManager.disableTexture2D();GlStateManager.disableLighting();GlStateManager.disableDepth();GlStateManager.depthMask(false);
+        try{Tessellator t=Tessellator.getInstance();WorldRenderer w=t.getBuffer();w.begin(1,DefaultVertexFormats.POSITION_COLOR);w.pos(eyes.xCoord-rx,eyes.yCoord-ry,eyes.zCoord-rz).color(r,g,b,.95F).endVertex();w.pos(tx-rx,ty-ry,tz-rz).color(r,g,b,.95F).endVertex();t.draw();}
+        finally{GlStateManager.depthMask(true);GlStateManager.enableDepth();GlStateManager.enableLighting();GlStateManager.enableTexture2D();GlStateManager.disableBlend();GlStateManager.color(1,1,1,1);GlStateManager.popMatrix();}
+    }
 }

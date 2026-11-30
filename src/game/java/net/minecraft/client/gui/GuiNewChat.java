@@ -125,7 +125,9 @@ public class GuiNewChat extends Gui {
 	 * Chat Line of that ID from the GUI
 	 */
 	public void printChatMessageWithOptionalDeletion(ITextComponent chatComponent, int chatLineId) {
-		this.setChatLine(chatComponent, chatLineId, this.mc.ingameGUI.getUpdateCounter(), false);
+		com.isacofff.clientbase.modules.features.ChatModifier modifier=com.isacofff.clientbase.Client.manager==null?null:com.isacofff.clientbase.Client.manager.getModule(com.isacofff.clientbase.modules.features.ChatModifier.class);
+        if(modifier!=null&&modifier.isEnabled()&&modifier.timestamps.getValue()){String stamp=new java.text.SimpleDateFormat("HH:mm").format(new java.util.Date());net.minecraft.util.text.TextComponentString prefix=new net.minecraft.util.text.TextComponentString("["+stamp+"] ");prefix.getStyle().setColor(net.minecraft.util.text.TextFormatting.GRAY);chatComponent=prefix.appendSibling(chatComponent);}
+        this.setChatLine(chatComponent, chatLineId, this.mc.ingameGUI.getUpdateCounter(), false);
 		LOGGER.info("[CHAT] {}",
 				(Object) chatComponent.getUnformattedText().replaceAll("\r", "\\\\r").replaceAll("\n", "\\\\n"));
 	}
