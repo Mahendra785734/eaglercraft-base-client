@@ -10,6 +10,7 @@ public class Manager {
     public void init() {
         modules.add(new ClickGui());
         modules.add(new KeySounds());
+        modules.add(new Keystrokes());
         modules.add(new AutoCrystal());
         modules.add(new KillAura());
         modules.add(new TriggerBot());
@@ -37,6 +38,8 @@ public class Manager {
         modules.add(new ModuleList());
         modules.add(new FPS());
         modules.add(new HudFeatures.DirectionHUD());
+        modules.add(new HudFeatures.CombatSessionHUD());
+        modules.add(new HudFeatures.BlockInfoHUD());
         modules.add(new HudFeatures.PotionHUD());
         modules.add(new HudFeatures.ItemCounter());
         modules.add(new HudFeatures.ClockHUD());
