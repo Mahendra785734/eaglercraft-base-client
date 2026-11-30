@@ -1431,8 +1431,13 @@ public class Minecraft implements IThreadListener {
             if (com.isacofff.clientbase.Client.manager != null) {
                 com.isacofff.clientbase.modules.features.KeySounds keySounds = com.isacofff.clientbase.Client.manager.getModule(com.isacofff.clientbase.modules.features.KeySounds.class);
                 if (keySounds != null) {
-                    if (flag && keySounds.isEnabled()) keySounds.play(i);
-                    else if (!flag) keySounds.release(i);
+                    if (flag && keySounds.isEnabled()) {
+                        boolean secondary = i == this.gameSettings.keyBindAttack.getKeyCode()
+                                || i == this.gameSettings.keyBindUseItem.getKeyCode();
+                        keySounds.play(i, secondary);
+                    } else if (!flag) {
+                        keySounds.release(i);
+                    }
                 }
             }
 
@@ -1673,6 +1678,11 @@ public class Minecraft implements IThreadListener {
     private void runTickMouse() throws IOException {
         while (Mouse.next()) {
             int i = Mouse.getEventButton();
+            if (Mouse.getEventButtonState() && (i == 0 || i == 1)
+                    && com.isacofff.clientbase.Client.manager != null) {
+                com.isacofff.clientbase.modules.features.KeySounds keySounds = com.isacofff.clientbase.Client.manager.getModule(com.isacofff.clientbase.modules.features.KeySounds.class);
+                if (keySounds != null && keySounds.isEnabled()) keySounds.playMouse(i);
+            }
             KeyBinding.setKeyBindState(i - 100, Mouse.getEventButtonState());
 
             if (Mouse.getEventButtonState()) {
