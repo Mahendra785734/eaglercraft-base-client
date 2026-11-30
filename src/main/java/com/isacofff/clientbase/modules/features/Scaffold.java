@@ -192,8 +192,7 @@ public final class Scaffold extends Module {
     private int getBlockSlot() {
         for (int i = 0; i < 9; i++) {
             ItemStack stack = mc.player.inventory.getStackInSlot(i);
-            if (stack != null && stack.getCount() > 0
-                    && stack.getItem() instanceof ItemBlock) {
+            if (stack != null && stack.getItem() instanceof ItemBlock) {
                 Block block = ((ItemBlock) stack.getItem()).getBlock();
                 if (block != Blocks.AIR && block.getDefaultState().isFullBlock()) {
                     return i;
