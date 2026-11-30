@@ -30,7 +30,7 @@ public class ClickGuiScreen extends GuiScreen {
     private static final int ACCENT_COLOR = 0xFFFFC45C;
     private static final int PANEL_MOVE_SPEED = 15;
     private static final int SLIDER_BG = 0xFF414B59;
-    private static final int SLIDER_FILL = 0xFFFFB84D;
+    private static final int SLIDER_FILL = 0xFF70E1D1;
     private static final int SLIDER_KNOB = -1;
 
     private final ArrayList<Panel> panels = new ArrayList<>();
@@ -39,13 +39,13 @@ public class ClickGuiScreen extends GuiScreen {
     private boolean searchFocused = false;
     private Category selectedCategory = null;
     private boolean favoritesOnly = false;
-    private static final String[] SIDEBAR_ITEMS = {"Home", "Favorites", "Combat", "Movement", "Player", "Render", "HUD", "World", "Misc"};
+    private static final String[] SIDEBAR_ITEMS = {"Home", "Favorites", "Combat", "Movement", "Player", "Render", "HUD", "World", "Misc", "Edit HUD"};
 
     private ArrayList<Module> getVisibleModules(Category category) {
         ArrayList<Module> visible = new ArrayList<>();
         String query = searchText.trim().toLowerCase();
         for (Module module : Client.INSTANCE.manager.getModules()) {
-            if (favoritesOnly && !module.isEnabled()) continue;
+            if (favoritesOnly && !module.isFavorite()) continue;
             if (category != null && module.getCategory() != category) continue;
             if (query.isEmpty() || module.getName().toLowerCase().contains(query)
                     || module.getDescription().toLowerCase().contains(query)) {
@@ -118,7 +118,7 @@ public class ClickGuiScreen extends GuiScreen {
         fontRendererObj.drawString("NESYX", 12, 12, 0xFFFFC45C);
         fontRendererObj.drawString("CLIENT", 12, 23, 0xFFB8C1CF);
         for (int i = 0; i < SIDEBAR_ITEMS.length; i++) {
-            int sy = 42 + i * 23;
+            int sy = 42 + i * 21;
             boolean active = (i == 0 && selectedCategory == null && !favoritesOnly)
                     || (i == 1 && favoritesOnly)
                     || (i == 2 && selectedCategory == Category.Combat)
@@ -129,7 +129,7 @@ public class ClickGuiScreen extends GuiScreen {
                     || (i == 7 && selectedCategory == Category.World)
                     || (i == 8 && selectedCategory == Category.Misc);
             if (active) drawRect(6, sy - 3, 105, sy + 16, 0xFF263448);
-            fontRendererObj.drawString(SIDEBAR_ITEMS[i], 13, sy, active ? 0xFFFFC45C : 0xFFD1D7E0);
+            fontRendererObj.drawString(SIDEBAR_ITEMS[i], 13, sy, active ? ACCENT_COLOR : (i == 1 ? PURPLE_ACCENT : 0xFFD1D7E0));
         }
         drawRect(this.width - 78, 8, this.width - 8, 27, 0xFFB88A3B);
         drawRect(this.width - 77, 9, this.width - 9, 26, 0xF0121722);
@@ -294,7 +294,7 @@ public class ClickGuiScreen extends GuiScreen {
         }
 
         public String getHoveredDescription(int mouseX, int mouseY) {
-            if (!open || mouseY > ClickGuiScreen.this.height - 24) return null;
+            if (!open || mouseY > ClickGuiScreen.this.height - 8) return null;
             clampScrollOffset();
 
             int offset = height - scrollOffset;
@@ -347,7 +347,7 @@ public class ClickGuiScreen extends GuiScreen {
             if (open) {
 
                 int offset = height - scrollOffset;
-                int visibleBottom = ClickGuiScreen.this.height - 24;
+                int visibleBottom = ClickGuiScreen.this.height - 8;
 
                 for (Module module : getVisibleModules(category)) {
                     int rowY = y + offset;
@@ -456,7 +456,7 @@ public class ClickGuiScreen extends GuiScreen {
                 return;
             }
 
-            if (mouseY > ClickGuiScreen.this.height - 24) return;
+            if (mouseY > ClickGuiScreen.this.height - 8) return;
 
             if (open) {
 
@@ -550,7 +550,7 @@ public class ClickGuiScreen extends GuiScreen {
         }
 
         private int getMaxScroll() {
-            int available = Math.max(0, ClickGuiScreen.this.height - 24 - y);
+            int available = Math.max(0, ClickGuiScreen.this.height - 8 - y);
             return Math.max(0, getContentHeight() - available);
         }
 
@@ -565,7 +565,7 @@ public class ClickGuiScreen extends GuiScreen {
 
         private int getTotalHeight() {
             clampScrollOffset();
-            return Math.min(getContentHeight(), Math.max(height, ClickGuiScreen.this.height - 24 - y));
+            return Math.min(getContentHeight(), Math.max(height, ClickGuiScreen.this.height - 8 - y));
         }
     }
 
