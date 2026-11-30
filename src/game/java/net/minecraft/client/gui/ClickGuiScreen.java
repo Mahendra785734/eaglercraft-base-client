@@ -19,15 +19,14 @@ import java.util.ArrayList;
 
 public class ClickGuiScreen extends GuiScreen {
 
-    //I won't go into too much detail here but if you need help contact me on discord, reach out to me.
-    //Discord : isacofff
-
     private static final int PANEL_BG = 0xE6121722;
-    private static final int PANEL_OUTLINE = 0xFFB88A3B;
-    private static final int MODULE_ENABLED = 0xFF73501F;
-    private static final int MODULE_DISABLED = 0xD9232B38;
-    private static final int TEXT_COLOR = -1;
-    private static final int ACCENT_COLOR = 0xFFFFC45C;
+    private static final int PANEL_OUTLINE = 0xFF5B8DEF;
+    private static final int MODULE_ENABLED = 0xFF254D67;
+    private static final int MODULE_DISABLED = 0xD91C2638;
+    private static final int TEXT_COLOR = 0xFFF2F5FF;
+    private static final int ACCENT_COLOR = 0xFF70E1D1;
+    private static final int PURPLE_ACCENT = 0xFFB78CFF;
+    private static final int PINK_ACCENT = 0xFFFF7AA8;
     private static final int PANEL_MOVE_SPEED = 15;
     private static final int SLIDER_BG = 0xFF414B59;
     private static final int SLIDER_FILL = 0xFF70E1D1;
