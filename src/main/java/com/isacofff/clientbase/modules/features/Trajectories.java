@@ -28,7 +28,7 @@ public class Trajectories extends Module{
    x+=mx*0.1D;y+=my*0.1D;z+=mz*0.1D;mx*=0.999D;my=my*0.999D-gravity;mz*=0.999D;
    Vec3d pos=new Vec3d(x,y,z);
    if(mc.world.rayTraceBlocks(new Vec3d(p.posX,p.posY+p.getEyeHeight(),p.posZ),pos)!=null){hit=true;break;}
-   for(Entity e:mc.world.loadedEntityList)if(e instanceof EntityLiving&&e.getEntityBoundingBox().expand(0.35D,0.35D,0.35D).contains(pos)){hit=true;break;}
+   for(Entity e:mc.world.loadedEntityList)if(e instanceof EntityLiving&&e.getEntityBoundingBox().expand(0.35D,0.35D,0.35D).isVecInside(pos)){hit=true;break;}
    if(hit)break;
    for(EntityPlayer target:mc.world.playerEntities)if(target!=p&&target.getEntityBoundingBox().grow(0.35D,0.35D,0.35D).contains(pos)){hit=true;break;}
    if(hit)break;
