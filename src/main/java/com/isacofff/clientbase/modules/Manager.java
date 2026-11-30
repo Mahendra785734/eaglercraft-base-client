@@ -23,6 +23,7 @@ public class Manager {
         modules.add(new Trajectories());
         modules.add(new Scaffold());
         modules.add(new KyzxxMusic());
+        modules.add(new FastPlace());
         modules.add(new FullBright());
         modules.add(new AutoSprint());
         modules.add(new Fly());
