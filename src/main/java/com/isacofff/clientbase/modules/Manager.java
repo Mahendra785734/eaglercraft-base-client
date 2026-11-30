@@ -22,6 +22,7 @@ public class Manager {
         modules.add(new MobESP());
         modules.add(new Trajectories());
         modules.add(new Scaffold());
+        modules.add(new Spin());
         modules.add(new KyzxxMusic());
         modules.add(new FastPlace());
         modules.add(new AutoRespawn());
