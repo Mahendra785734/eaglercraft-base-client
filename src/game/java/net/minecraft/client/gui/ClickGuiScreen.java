@@ -183,7 +183,7 @@ public class ClickGuiScreen extends GuiScreen {
                 selectedCategory = item == 0 ? Category.Client : item == 1 ? null
                         : item == 2 ? Category.Combat : item == 3 ? Category.Movement
                         : item == 4 ? Category.Player : item == 5 ? Category.Render
-                        : item == 6 ? Category.Render : item == 7 ? Category.World : Category.Misc;
+                        : item == 6 ? Category.HUD : item == 7 ? Category.World : Category.Misc;
                 panels.get(0).category = selectedCategory;
                 panels.get(0).scrollOffset = 0;
             }
