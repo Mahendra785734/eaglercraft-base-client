@@ -30,7 +30,7 @@ public class Trajectories extends Module{
    if(mc.world.rayTraceBlocks(new Vec3d(p.posX,p.posY+p.getEyeHeight(),p.posZ),pos)!=null){hit=true;break;}
    for(Entity e:mc.world.loadedEntityList)if(e instanceof EntityLiving&&e.getEntityBoundingBox().expand(0.35D,0.35D,0.35D).isVecInside(pos)){hit=true;break;}
    if(hit)break;
-   for(EntityPlayer target:mc.world.playerEntities)if(target!=p&&target.getEntityBoundingBox().grow(0.35D,0.35D,0.35D).contains(pos)){hit=true;break;}
+   for(EntityPlayer target:mc.world.playerEntities)if(target!=p&&target.getEntityBoundingBox().expand(0.35D,0.35D,0.35D).isVecInside(pos)){hit=true;break;}
    if(hit)break;
   }
   t.draw();GlStateManager.depthMask(true);GlStateManager.enableDepth();GlStateManager.enableLighting();GlStateManager.enableTexture2D();GlStateManager.disableBlend();GlStateManager.color(1,1,1,1);GlStateManager.popMatrix();
