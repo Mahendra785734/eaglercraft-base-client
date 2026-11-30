@@ -37,14 +37,15 @@ public class ClickGuiScreen extends GuiScreen {
     private Module listeningForKeybind = null;
     private String searchText = "";
     private boolean searchFocused = false;
-    private Category selectedCategory = Category.Client;
+    private Category selectedCategory = null;
+    private boolean favoritesOnly = false;
     private static final String[] SIDEBAR_ITEMS = {"Home", "Favorites", "Combat", "Movement", "Player", "Render", "HUD", "World", "Misc"};
 
     private ArrayList<Module> getVisibleModules(Category category) {
         ArrayList<Module> visible = new ArrayList<>();
         String query = searchText.trim().toLowerCase();
         for (Module module : Client.INSTANCE.manager.getModules()) {
-            if (category == null && !module.isEnabled()) continue;
+            if (favoritesOnly && !module.isEnabled()) continue;
             if (category != null && module.getCategory() != category) continue;
             if (query.isEmpty() || module.getName().toLowerCase().contains(query)
                     || module.getDescription().toLowerCase().contains(query)) {
@@ -118,8 +119,8 @@ public class ClickGuiScreen extends GuiScreen {
         fontRendererObj.drawString("CLIENT", 12, 23, 0xFFB8C1CF);
         for (int i = 0; i < SIDEBAR_ITEMS.length; i++) {
             int sy = 42 + i * 23;
-            boolean active = (i == 0 && selectedCategory == Category.Client)
-                    || (i == 1 && selectedCategory == null)
+            boolean active = (i == 0 && selectedCategory == null && !favoritesOnly)
+                    || (i == 1 && favoritesOnly)
                     || (i == 2 && selectedCategory == Category.Combat)
                     || (i == 3 && selectedCategory == Category.Movement)
                     || (i == 4 && selectedCategory == Category.Player)
@@ -180,8 +181,8 @@ public class ClickGuiScreen extends GuiScreen {
         if (mouseButton == 0 && mouseX >= 0 && mouseX <= 112 && mouseY >= 39 && mouseY <= 42 + SIDEBAR_ITEMS.length * 23) {
             int item = (mouseY - 39) / 23;
             if (item >= 0 && item < SIDEBAR_ITEMS.length) {
-                selectedCategory = item == 0 ? Category.Client : item == 1 ? null
-                        : item == 2 ? Category.Combat : item == 3 ? Category.Movement
+                favoritesOnly = item == 1;
+                selectedCategory = item <= 1 ? null : item == 2 ? Category.Combat : item == 3 ? Category.Movement
                         : item == 4 ? Category.Player : item == 5 ? Category.Render
                         : item == 6 ? Category.HUD : item == 7 ? Category.World : Category.Misc;
                 panels.get(0).category = selectedCategory;
@@ -341,7 +342,7 @@ public class ClickGuiScreen extends GuiScreen {
 
             drawRect(x, y, x + width, y + height, PANEL_BG);
 
-            fontRendererObj.drawString(category.name(), x + 4, y + 4, TEXT_COLOR);
+            fontRendererObj.drawString(category == null ? (favoritesOnly ? "FAVORITES" : "HOME") : category.name(), x + 4, y + 4, TEXT_COLOR);
 
             if (open) {
 
