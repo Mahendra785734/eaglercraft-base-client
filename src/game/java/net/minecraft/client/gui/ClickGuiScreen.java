@@ -386,21 +386,24 @@ for (Panel panel : panels) {
         private void drawSetting(Setting<?> s, int x, int y) {
 
             if (s instanceof BooleanSetting bs) {
-                String label = bs.getName() + " : " + bs.getValue();
-                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 8), x + 4, y + 4, TEXT_COLOR);
+                String label = bs.getName();
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 48), x + 7, y + 4, 0xFFDCE5F4);
+                drawRect(x + width - 39, y + 3, x + width - 8, y + 11, bs.getValue() ? 0xFF247D70 : 0xFF465268);
+                fontRendererObj.drawString(bs.getValue() ? "ON" : "OFF", x + width - 33, y + 4, bs.getValue() ? 0xFF9CFFF0 : 0xFFCBD3E0);
                 return;
             }
 
             if (s instanceof ModeSetting ms) {
-                String label = ms.getName() + " : " + ms.getValue() + " ...";
-                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 8), x + 4, y + 4, TEXT_COLOR);
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(ms.getName(), width / 2), x + 7, y + 4, 0xFFDCE5F4);
+                String value = "‹ " + ms.getValue() + " ›";
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(value, width / 2 - 10), x + width - fontRendererObj.getStringWidth(value) - 7, y + 4, PURPLE_ACCENT);
                 return;
             }
 
             if (s instanceof NumberSetting number) {
                 drawRect(x, y, x + width, y + 14, MODULE_DISABLED);
-                String label = number.getName() + " : " + number.getValue();
-                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 8), x + 4, y + 4, TEXT_COLOR);
+                String label = number.getName() + "  " + number.getValue();
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 14), x + 7, y + 3, 0xFFDCE5F4);
                 int barX = x + 4;
                 int barY = y + 12;
                 int barW = width - 8;
