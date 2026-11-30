@@ -115,8 +115,8 @@ public final class Scaffold extends Module {
             return underPlayer;
         }
 
-        double forward = mc.player.movementInput.moveForward;
-        double strafe = mc.player.movementInput.moveStrafe;
+        double forward = mc.player.moveForward;
+        double strafe = mc.player.moveStrafing;
         if (forward == 0.0D && strafe == 0.0D) {
             if (tower.getValue() && mc.gameSettings.keyBindJump.isKeyDown()) {
                 BlockPos risingTarget = new BlockPos(mc.player.posX, mc.player.posY - 1.0D, mc.player.posZ);
