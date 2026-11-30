@@ -15,7 +15,7 @@ public class ItemESP extends Module{
    double x=e.lastTickPosX+(e.posX-e.lastTickPosX)*partialTicks-mc.getRenderManager().viewerPosX;
    double y=e.lastTickPosY+(e.posY-e.lastTickPosY)*partialTicks-mc.getRenderManager().viewerPosY;
    double z=e.lastTickPosZ+(e.posZ-e.lastTickPosZ)*partialTicks-mc.getRenderManager().viewerPosZ;
-   net.minecraft.client.renderer.EntityRenderer.drawNameplate(mc.fontRendererObj,item.getEntityItem().getCount()+"x "+item.getEntityItem().getDisplayName(),(float)x,(float)(y+0.8D),(float)z,0,mc.getRenderManager().playerViewY,mc.getRenderManager().playerViewX,mc.gameSettings.thirdPersonView==2,false);
+   net.minecraft.client.renderer.EntityRenderer.drawNameplate(mc.fontRendererObj,item.getEntityItem().stackSize+"x "+item.getEntityItem().getDisplayName(),(float)x,(float)(y+0.8D),(float)z,0,mc.getRenderManager().playerViewY,mc.getRenderManager().playerViewX,mc.gameSettings.thirdPersonView==2,false);
   }
  }
 }
