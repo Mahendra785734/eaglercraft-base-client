@@ -4,7 +4,8 @@ import com.isacofff.clientbase.Category;
 import com.isacofff.clientbase.modules.Module;
 import com.isacofff.clientbase.settings.Setting;
 import net.minecraft.block.Block;
-import net.minecraft.block.state.IBlockState;
+import net.minecraft.block.BlockAir;
+import net.minecraft.block.BlockLiquid;
 import net.minecraft.client.Minecraft;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemBlock;
@@ -17,13 +18,9 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
-import java.util.Arrays;
-import java.util.List;
-
 /**
- * Nesyx Scaffold adapted to the client's 1.12.2 module lifecycle.
- * Keeps the supplied support-block search and placement flow, but deliberately
- * does not write to player.rotationYaw/rotationPitch so the camera stays put.
+ * Nesyx Scaffold using the supplied Fast, Godbridge and Telly placement flow,
+ * adapted to the client's 1.12.2 module and settings APIs.
  */
 public final class Scaffold extends Module {
     private final Minecraft mc = Minecraft.getMinecraft();
@@ -35,16 +32,10 @@ public final class Scaffold extends Module {
     private final Setting.BooleanSetting silentSwitch =
             new Setting.BooleanSetting("Silent Switch", true);
 
-    private final List<Block> blacklistedBlocks = Arrays.asList(
-            Blocks.AIR, Blocks.WATER, Blocks.FLOWING_WATER, Blocks.LAVA, Blocks.FLOWING_LAVA,
-            Blocks.CHEST, Blocks.ENDER_CHEST, Blocks.TRAPPED_CHEST, Blocks.ANVIL,
-            Blocks.ENCHANTING_TABLE
-    );
-
-    private BlockData currentBlockData;
+    private int tellyTicks;
 
     public Scaffold() {
-        super("Scaffold", "Places blocks beneath you without turning your camera.", Category.Movement);
+        super("Scaffold", "Places blocks beneath you.", Category.Movement);
         settings.add(mode);
         settings.add(swing);
         settings.add(silentSwitch);
@@ -52,12 +43,12 @@ public final class Scaffold extends Module {
 
     @Override
     public void onEnable() {
-        currentBlockData = null;
+        tellyTicks = 0;
     }
 
     @Override
     public void onDisable() {
-        currentBlockData = null;
+        tellyTicks = 0;
     }
 
     @Override
@@ -68,34 +59,11 @@ public final class Scaffold extends Module {
             return;
         }
 
-        // Telly mode keeps the supplied sprint-jump behavior.
-        if ("Telly".equals(mode.getValue())
-                && mc.player.onGround
-                && (mc.player.moveForward != 0.0F || mc.player.moveStrafing != 0.0F)) {
-            mc.player.setSprinting(true);
-            mc.player.jump();
-        }
-
-        BlockPos underPos = new BlockPos(mc.player.posX, mc.player.posY - 1.0D, mc.player.posZ);
-        if (!mc.world.getBlockState(underPos).getMaterial().isReplaceable()) {
-            currentBlockData = null;
-            return;
-        }
-
-        currentBlockData = getBlockData(underPos);
-        if (currentBlockData == null) {
-            return;
-        }
-
         int blockSlot = getBlockSlot();
         if (blockSlot == -1) {
             return;
         }
 
-        placeBlock(currentBlockData, blockSlot);
-    }
-
-    private void placeBlock(BlockData data, int blockSlot) {
         int oldSlot = mc.player.inventory.currentItem;
         boolean switched = oldSlot != blockSlot;
 
@@ -109,15 +77,21 @@ public final class Scaffold extends Module {
         }
 
         try {
-            Vec3d hitVec = getHitVec(data);
-            EnumActionResult result = mc.playerController.processRightClickBlock(
-                    mc.player, mc.world, data.pos, data.face, hitVec, EnumHand.MAIN_HAND);
+            handleModeLogic();
 
-            if (result == EnumActionResult.SUCCESS) {
-                if (swing.getValue()) {
-                    mc.player.swingArm(EnumHand.MAIN_HAND);
-                } else {
-                    mc.player.connection.sendPacket(new CPacketAnimation(EnumHand.MAIN_HAND));
+            BlockPos targetPos = new BlockPos(
+                    mc.player.posX, mc.player.posY - 1.0D, mc.player.posZ);
+
+            if ("Telly".equals(mode.getValue())
+                    && !mc.player.onGround && mc.player.motionY > 0.0D) {
+                targetPos = new BlockPos(
+                        mc.player.posX, mc.player.posY - 2.0D, mc.player.posZ);
+            }
+
+            if (isReplaceable(targetPos)) {
+                BlockData data = getBlockData(targetPos);
+                if (data != null) {
+                    placeBlock(data);
                 }
             }
         } finally {
@@ -132,47 +106,96 @@ public final class Scaffold extends Module {
         }
     }
 
+    private void handleModeLogic() {
+        String selectedMode = mode.getValue();
+
+        switch (selectedMode) {
+            case "Fast":
+                setRotations(mc.player.rotationYaw + 180.0F, 81.5F);
+                break;
+
+            case "Godbridge":
+                float snappedYaw =
+                        Math.round((mc.player.rotationYaw + 180.0F) / 45.0F) * 45.0F;
+                setRotations(snappedYaw, 75.6F);
+
+                if (mc.player.onGround && isMoving()) {
+                    tellyTicks++;
+                    if (tellyTicks >= 7) {
+                        mc.player.jump();
+                        tellyTicks = 0;
+                    }
+                }
+                break;
+
+            case "Telly":
+                if (mc.player.onGround && isMoving()) {
+                    mc.player.jump();
+                }
+                if (mc.player.motionY < 0.1D) {
+                    setRotations(mc.player.rotationYaw + 180.0F, 82.0F);
+                } else {
+                    setRotations(mc.player.rotationYaw, 45.0F);
+                }
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    private void placeBlock(BlockData data) {
+        Vec3d hitVec = new Vec3d(data.pos)
+                .addVector(0.5D, 0.5D, 0.5D)
+                .add(new Vec3d(data.face.getDirectionVec()).scale(0.5D));
+
+        EnumActionResult result = mc.playerController.processRightClickBlock(
+                mc.player, mc.world, data.pos, data.face, hitVec, EnumHand.MAIN_HAND);
+
+        if (result == EnumActionResult.SUCCESS) {
+            if (swing.getValue()) {
+                mc.player.swingArm(EnumHand.MAIN_HAND);
+            } else {
+                mc.player.connection.sendPacket(new CPacketAnimation(EnumHand.MAIN_HAND));
+            }
+        }
+    }
+
     private BlockData getBlockData(BlockPos pos) {
-        EnumFacing[] facings = {
-                EnumFacing.NORTH, EnumFacing.SOUTH, EnumFacing.EAST,
-                EnumFacing.WEST, EnumFacing.UP
+        EnumFacing[] faces = {
+                EnumFacing.UP, EnumFacing.NORTH, EnumFacing.SOUTH,
+                EnumFacing.WEST, EnumFacing.EAST
         };
 
-        for (EnumFacing face : facings) {
+        for (EnumFacing face : faces) {
             BlockPos neighbor = pos.offset(face);
-            if (!isBlacklisted(neighbor)) {
+            if (!isReplaceable(neighbor)) {
                 return new BlockData(neighbor, face.getOpposite());
             }
         }
 
-        for (EnumFacing face : facings) {
-            BlockPos neighbor = pos.offset(face);
-            for (EnumFacing subFace : facings) {
-                BlockPos subNeighbor = neighbor.offset(subFace);
-                if (!isBlacklisted(subNeighbor)) {
-                    return new BlockData(subNeighbor, subFace.getOpposite());
-                }
+        BlockPos down = pos.down();
+        for (EnumFacing face : faces) {
+            BlockPos neighbor = down.offset(face);
+            if (!isReplaceable(neighbor)) {
+                return new BlockData(neighbor, face.getOpposite());
             }
         }
         return null;
     }
 
-    private Vec3d getHitVec(BlockData data) {
-        BlockPos pos = data.pos;
-        EnumFacing face = data.face;
-        return new Vec3d(
-                pos.getX() + 0.5D + face.getFrontOffsetX() * 0.5D,
-                pos.getY() + 0.5D + face.getFrontOffsetY() * 0.5D,
-                pos.getZ() + 0.5D + face.getFrontOffsetZ() * 0.5D
-        );
+    private boolean isReplaceable(BlockPos pos) {
+        Block block = mc.world.getBlockState(pos).getBlock();
+        return block instanceof BlockAir || block instanceof BlockLiquid;
     }
 
     private int getBlockSlot() {
         for (int i = 0; i < 9; i++) {
             ItemStack stack = mc.player.inventory.getStackInSlot(i);
-            if (stack != null && stack.stackSize > 0 && stack.getItem() instanceof ItemBlock) {
+            if (stack != null && stack.getCount() > 0
+                    && stack.getItem() instanceof ItemBlock) {
                 Block block = ((ItemBlock) stack.getItem()).getBlock();
-                if (!blacklistedBlocks.contains(block)) {
+                if (block != Blocks.AIR && block.getDefaultState().isFullBlock()) {
                     return i;
                 }
             }
@@ -180,10 +203,14 @@ public final class Scaffold extends Module {
         return -1;
     }
 
-    private boolean isBlacklisted(BlockPos pos) {
-        IBlockState state = mc.world.getBlockState(pos);
-        return blacklistedBlocks.contains(state.getBlock())
-                || state.getMaterial().isReplaceable();
+    private void setRotations(float yaw, float pitch) {
+        // Keep the supplied head/body yaw behavior without changing camera yaw/pitch.
+        mc.player.rotationYawHead = yaw;
+        mc.player.renderYawOffset = yaw;
+    }
+
+    private boolean isMoving() {
+        return mc.player.moveForward != 0.0F || mc.player.moveStrafing != 0.0F;
     }
 
     private static final class BlockData {
