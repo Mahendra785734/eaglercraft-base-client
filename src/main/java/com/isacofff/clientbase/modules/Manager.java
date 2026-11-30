@@ -99,6 +99,10 @@ public class Manager {
         for (Module m : modules) if (m.isEnabled()) m.onUpdate();
     }
 
+    public void onRender3D(float partialTicks) {
+        for (Module m : modules) if (m.isEnabled()) m.onRender3D(partialTicks);
+    }
+
     public ArrayList<Module> getModules() { return modules; }
 
     public <T extends Module> T getModule(Class<T> classs) {
