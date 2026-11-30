@@ -15,6 +15,11 @@ public class Manager {
         modules.add(new TriggerBot());
         modules.add(new ChestESP());
         modules.add(new PlayerESP());
+        modules.add(new HealthTags());
+        modules.add(new HitmanRadar());
+        modules.add(new ItemESP());
+        modules.add(new MobESP());
+        modules.add(new Trajectories());
         modules.add(new Scaffold());
         modules.add(new KyzxxMusic());
         modules.add(new FullBright());
