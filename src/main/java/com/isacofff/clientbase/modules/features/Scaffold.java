@@ -100,7 +100,7 @@ public final class Scaffold extends Module {
         boolean switched = oldSlot != blockSlot;
 
         if (switched) {
-            if (silentSwitch) {
+            if (silentSwitch.getValue()) {
                 mc.player.connection.sendPacket(new CPacketHeldItemChange(blockSlot));
             } else {
                 mc.player.inventory.currentItem = blockSlot;
