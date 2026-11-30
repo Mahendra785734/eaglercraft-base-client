@@ -37,11 +37,15 @@ public class ClickGuiScreen extends GuiScreen {
     private Module listeningForKeybind = null;
     private String searchText = "";
     private boolean searchFocused = false;
+    private Category selectedCategory = Category.Client;
+    private static final String[] SIDEBAR_ITEMS = {"Home", "Favorites", "Combat", "Movement", "Player", "Render", "HUD", "World", "Misc"};
 
     private ArrayList<Module> getVisibleModules(Category category) {
         ArrayList<Module> visible = new ArrayList<>();
         String query = searchText.trim().toLowerCase();
-        for (Module module : Client.INSTANCE.manager.getModulesByCategory(category)) {
+        for (Module module : Client.INSTANCE.manager.getModules()) {
+            if (category == null && !module.isEnabled()) continue;
+            if (category != null && module.getCategory() != category) continue;
             if (query.isEmpty() || module.getName().toLowerCase().contains(query)
                     || module.getDescription().toLowerCase().contains(query)) {
                 visible.add(module);
@@ -51,14 +55,7 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     public ClickGuiScreen() {
-        int x = 1;
-        int y = 34;
-
-        for (Category cat : Category.values()) {
-            //Cat :3
-            panels.add(new Panel(cat, x, y));
-            x += 112;
-        }
+        panels.add(new Panel(selectedCategory, 124, 38));
     }
 
 
@@ -115,14 +112,30 @@ public class ClickGuiScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 
         this.drawDefaultBackground();
+        drawRect(0, 0, 112, this.height, 0xE90D121B);
+        drawRect(110, 0, 112, this.height, 0xFF303A49);
         fontRendererObj.drawString("NESYX", 12, 12, 0xFFFFC45C);
-        fontRendererObj.drawString("MODULES", 12, 23, 0xFFB8C1CF);
+        fontRendererObj.drawString("CLIENT", 12, 23, 0xFFB8C1CF);
+        for (int i = 0; i < SIDEBAR_ITEMS.length; i++) {
+            int sy = 42 + i * 23;
+            boolean active = (i == 0 && selectedCategory == Category.Client)
+                    || (i == 1 && selectedCategory == null)
+                    || (i == 2 && selectedCategory == Category.Combat)
+                    || (i == 3 && selectedCategory == Category.Movement)
+                    || (i == 4 && selectedCategory == Category.Player)
+                    || (i == 5 && selectedCategory == Category.Render)
+                    || (i == 6 && selectedCategory != null && "HUD".equals(selectedCategory.name()))
+                    || (i == 7 && selectedCategory == Category.World)
+                    || (i == 8 && selectedCategory == Category.Misc);
+            if (active) drawRect(6, sy - 3, 105, sy + 16, 0xFF263448);
+            fontRendererObj.drawString(SIDEBAR_ITEMS[i], 13, sy, active ? 0xFFFFC45C : 0xFFD1D7E0);
+        }
         drawRect(this.width - 78, 8, this.width - 8, 27, 0xFFB88A3B);
         drawRect(this.width - 77, 9, this.width - 9, 26, 0xF0121722);
         fontRendererObj.drawString("COSMETICS", this.width - 72, 14, 0xFFFFC45C);
 
-        int searchWidth = Math.min(260, this.width - 24);
-        int searchX = (this.width - searchWidth) / 2;
+        int searchWidth = Math.min(260, this.width - 142);
+        int searchX = 124 + Math.max(0, (this.width - 124 - searchWidth) / 2);
         drawRect(searchX - 1, 8, searchX + searchWidth + 1, 27, 0xFFB88A3B);
         drawRect(searchX, 9, searchX + searchWidth, 26, 0xF0121722);
         String searchLabel = searchText.isEmpty() ? "Search modules..." : searchText;
@@ -162,8 +175,20 @@ public class ClickGuiScreen extends GuiScreen {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
 
-        int searchWidth = Math.min(260, this.width - 24);
-        int searchX = (this.width - searchWidth) / 2;
+        int searchWidth = Math.min(260, this.width - 142);
+        int searchX = 124 + Math.max(0, (this.width - 124 - searchWidth) / 2);
+        if (mouseButton == 0 && mouseX >= 0 && mouseX <= 112 && mouseY >= 39 && mouseY <= 42 + SIDEBAR_ITEMS.length * 23) {
+            int item = (mouseY - 39) / 23;
+            if (item >= 0 && item < SIDEBAR_ITEMS.length) {
+                selectedCategory = item == 0 ? Category.Client : item == 1 ? null
+                        : item == 2 ? Category.Combat : item == 3 ? Category.Movement
+                        : item == 4 ? Category.Player : item == 5 ? Category.Render
+                        : item == 6 ? Category.Render : item == 7 ? Category.World : Category.Misc;
+                panels.get(0).category = selectedCategory;
+                panels.get(0).scrollOffset = 0;
+            }
+            return;
+        }
         if (mouseButton == 0 && mouseY >= 8 && mouseY <= 27 && mouseX >= searchX && mouseX <= searchX + searchWidth) {
             searchFocused = true;
             return;
@@ -260,6 +285,7 @@ public class ClickGuiScreen extends GuiScreen {
             this.category = category;
             this.x = x;
             this.y = y;
+            this.width = Math.max(108, ClickGuiScreen.this.width - 138);
         }
 
         private boolean hasSettings(Module module) {
@@ -296,6 +322,7 @@ public class ClickGuiScreen extends GuiScreen {
 
         public void draw(int mouseX, int mouseY) {
             clampScrollOffset();
+            this.width = Math.max(108, ClickGuiScreen.this.width - 138);
 
             if (!Mouse.isButtonDown(0)) {
                 dragging = false;
