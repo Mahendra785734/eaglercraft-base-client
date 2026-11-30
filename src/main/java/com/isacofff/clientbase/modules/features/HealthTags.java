@@ -15,9 +15,9 @@ public class HealthTags extends Module{
    double y=p.lastTickPosY+(p.posY-p.lastTickPosY)*partialTicks-mc.getRenderManager().viewerPosY;
    double z=p.lastTickPosZ+(p.posZ-p.lastTickPosZ)*partialTicks-mc.getRenderManager().viewerPosZ;
    GlStateManager.pushMatrix();GlStateManager.translate(x,y+p.height/1.5D+1.0D,z);
-   if(upscale.getValue()){double d=mc.player.getDistance(p);double s=Math.max(1.0D,d/6.0D);GlStateManager.scale(s,s,s);}
+   if(upscale.getValue()){double d=mc.player.getDistance(p.posX,p.posY,p.posZ);double s=Math.max(1.0D,d/6.0D);GlStateManager.scale(s,s,s);}
    int hp=(int)Math.ceil(p.getHealth());String color=hp>12?"§a":hp>6?"§e":"§c";
-   EntityRenderer.drawNameplate(mc.fontRenderer,"§7"+p.getDisplayName().getFormattedText()+" "+color+hp,0,0,0,0,mc.getRenderManager().playerViewY,mc.getRenderManager().playerViewX,mc.gameSettings.thirdPersonView==2,showSneaking.getValue()?false:p.isSneaking());
+   EntityRenderer.drawNameplate(mc.fontRendererObj,"§7"+p.getDisplayName().getFormattedText()+" "+color+hp,0,0,0,0,mc.getRenderManager().playerViewY,mc.getRenderManager().playerViewX,mc.gameSettings.thirdPersonView==2,showSneaking.getValue()?false:p.isSneaking());
    GlStateManager.popMatrix();
   }
  }
