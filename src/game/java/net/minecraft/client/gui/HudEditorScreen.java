@@ -1,16 +1,13 @@
 package net.minecraft.client.gui;
 
 import java.io.IOException;
-import net.lax1dude.eaglercraft.Mouse;
 import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.init.SoundEvents;
 import com.isacofff.clientbase.modules.features.ActiveModulesHud;
 import com.isacofff.clientbase.Client;
 import com.isacofff.clientbase.modules.features.ModuleList;
 
-/**
- * Simple in-game editor for positioning and styling the ActiveModules HUD.
- */
+/** In-game editor for positioning and styling the Nesyx HUD. */
 public class HudEditorScreen extends GuiScreen {
     private boolean dragging = false;
     private int dragX;
@@ -31,8 +28,8 @@ public class HudEditorScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
         drawRect(8, 8, this.width - 8, 62, 0xD810141C);
-        drawRect(8, 8, this.width - 8, 10, 0xFFFFC45C);
-        fontRendererObj.drawString("KYZXX  /  EDIT HUD", 18, 18, 0xFFFFC45C);
+        drawRect(8, 8, this.width - 8, 10, 0xFF70E1D1);
+        fontRendererObj.drawString("NESYX  /  EDIT HUD", 18, 18, 0xFF70E1D1);
         fontRendererObj.drawString("Drag the ActiveModules panel to move it.", 18, 34, 0xFFE5EAF2);
 
         drawButtonBox(12, this.height - 34, 100, "COLOR: " + (ActiveModulesHud.rainbow ? "RAINBOW" : "PRESET"));
@@ -46,25 +43,25 @@ public class HudEditorScreen extends GuiScreen {
 
     private void drawButtonBox(int x, int y, int width, String label) {
         drawRect(x, y, x + width, y + 22, 0xE6222B38);
-        drawRect(x, y, x + width, y + 1, 0xFFFFC45C);
+        drawRect(x, y, x + width, y + 1, 0xFF70E1D1);
         fontRendererObj.drawString(label, x + 5, y + 7, 0xFFFFFFFF);
     }
 
     private void drawActiveModulesPreview() {
         int x = ActiveModulesHud.x;
         int y = ActiveModulesHud.y;
-        String[] preview = new String[] { "ActiveModules", "Fullbright", "AutoSprint", "CreamyKeys", "Coordinates" };
+        String[] preview = new String[] { "ActiveModules", "FullBright", "AutoSprint", "CreamyKeys", "Coordinates" };
         int width = 0;
         for (String name : preview) width = Math.max(width, fontRendererObj.getStringWidth(name));
         int height = preview.length * 12 + 5;
         if (ActiveModulesHud.background) {
             drawRect(x - 4, y - 4, x + width + 5, y + height, 0xB810141C);
         }
-        drawRect(x - 4, y - 4, x + width + 5, y - 3, 0xFFFFC45C);
+        drawRect(x - 4, y - 4, x + width + 5, y - 3, 0xFF70E1D1);
         for (int i = 0; i < preview.length; ++i) {
             fontRendererObj.drawStringWithShadow(preview[i], x, y + i * 12, ActiveModulesHud.getColor(i));
         }
-        drawRect(x - 5, y - 5, x + width + 6, y + height + 1, 0x66FFFFFF);
+        drawRect(x - 5, y - 5, x + width + 6, y + height + 1, 0x6670E1D1);
     }
 
     private void syncModuleSettings(String color, Boolean background) {
