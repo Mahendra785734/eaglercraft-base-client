@@ -170,7 +170,7 @@ public final class Scaffold extends Module {
     private int getBlockSlot() {
         for (int i = 0; i < 9; i++) {
             ItemStack stack = mc.player.inventory.getStackInSlot(i);
-            if (stack != null && !stack.isEmpty() && stack.getItem() instanceof ItemBlock) {
+            if (stack != null && stack.stackSize > 0 && stack.getItem() instanceof ItemBlock) {
                 Block block = ((ItemBlock) stack.getItem()).getBlock();
                 if (!blacklistedBlocks.contains(block)) {
                     return i;
