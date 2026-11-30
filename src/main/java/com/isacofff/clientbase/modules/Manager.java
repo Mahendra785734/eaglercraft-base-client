@@ -31,8 +31,6 @@ public class Manager {
         modules.add(new AutoSneak());
         modules.add(new AutoSprintModule());
         modules.add(new ElytraBoost());
-        modules.add(new Zoom());
-        modules.add(new NoHurtCam());
         modules.add(new Coordinates());
         modules.add(new ClickCPS());
         modules.add(new ArmorStatus());
