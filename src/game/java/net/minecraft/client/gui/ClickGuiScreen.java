@@ -149,10 +149,6 @@ public class ClickGuiScreen extends GuiScreen {
 
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        drawRect(6, this.height - 19, this.width - 6, this.height - 5, 0xB810141C);
-        fontRendererObj.drawString("NESYX CLIENT  |  RIGHT CLICK MODULE FOR SETTINGS", 12, this.height - 15, 0xFFFFC45C);
-        fontRendererObj.drawString("EDIT HUD", this.width / 2 - 28, this.height - 15, 0xFFFFFFFF);
-        fontRendererObj.drawString("RSHIFT: GUI", this.width - 78, this.height - 15, 0xFFD7DCE5);
         if (listeningForKeybind != null) {
             drawRect(6, 6, this.width - 6, 20, 0xD910141C);
             fontRendererObj.drawString("PRESS A KEY FOR " + listeningForKeybind.getName() + "  |  ESC CANCEL  |  BACKSPACE CLEAR", 12, 10, ACCENT_COLOR);
@@ -178,9 +174,14 @@ public class ClickGuiScreen extends GuiScreen {
 
         int searchWidth = Math.min(260, this.width - 142);
         int searchX = 124 + Math.max(0, (this.width - 124 - searchWidth) / 2);
-        if (mouseButton == 0 && mouseX >= 0 && mouseX <= 112 && mouseY >= 39 && mouseY <= 42 + SIDEBAR_ITEMS.length * 23) {
-            int item = (mouseY - 39) / 23;
+        if (mouseButton == 0 && mouseX >= 0 && mouseX <= 112 && mouseY >= 39 && mouseY <= 42 + SIDEBAR_ITEMS.length * 21) {
+            int item = (mouseY - 39) / 21;
             if (item >= 0 && item < SIDEBAR_ITEMS.length) {
+                if (item == 9) {
+                    searchFocused = false;
+                    mc.displayGuiScreen(new HudEditorScreen());
+                    return;
+                }
                 favoritesOnly = item == 1;
                 selectedCategory = item <= 1 ? null : item == 2 ? Category.Combat : item == 3 ? Category.Movement
                         : item == 4 ? Category.Player : item == 5 ? Category.Render
@@ -205,13 +206,7 @@ public class ClickGuiScreen extends GuiScreen {
             mc.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 0.65F));
         }
 
-        if (mouseButton == 0 && mouseY >= this.height - 19 && mouseY <= this.height - 5
-                && mouseX >= this.width / 2 - 34 && mouseX <= this.width / 2 + 34) {
-            mc.displayGuiScreen(new HudEditorScreen());
-            return;
-        }
-
-        for (Panel panel : panels) {
+for (Panel panel : panels) {
             panel.mouseClicked(mouseX, mouseY, mouseButton);
         }
 
@@ -353,9 +348,13 @@ public class ClickGuiScreen extends GuiScreen {
                     int rowY = y + offset;
                     if (rowY + 14 >= y + height && rowY + 14 <= visibleBottom) {
                         drawRect(x, rowY, x + width, rowY + 14, module.isEnabled() ? MODULE_ENABLED : MODULE_DISABLED);
+                        drawRect(x + width - 31, rowY + 2, x + width - 17, rowY + 12, module.isFavorite() ? 0xFF493B68 : 0xFF263448);
+                        fontRendererObj.drawString(module.isFavorite() ? "★" : "☆", x + width - 29, rowY + 3, module.isFavorite() ? PINK_ACCENT : 0xFF9AA8BD);
+                        drawRect(x + width - 14, rowY + 2, x + width - 3, rowY + 12, 0xFF33445D);
                         String symbol = module.open ? "-" : "+";
-                        fontRendererObj.drawString(symbol, x + width - 10, rowY + 4, ACCENT_COLOR);
-                        fontRendererObj.drawString(module.getName(), x + 4, rowY + 4, TEXT_COLOR);
+                        fontRendererObj.drawString(symbol, x + width - 11, rowY + 3, ACCENT_COLOR);
+                        fontRendererObj.drawString(module.getName(), x + 5, rowY + 4, TEXT_COLOR);
+                        if (module.isEnabled()) drawRect(x, rowY, x + 2, rowY + 14, ACCENT_COLOR);
                     }
                     offset += 14;
 
@@ -466,19 +465,15 @@ public class ClickGuiScreen extends GuiScreen {
 
                     if (isHover(mouseX, mouseY, x, y + offset, width, 14)) {
 
-                        int gearSize = 12;
-                        int gearX = x + width - gearSize - 4;
-                        int gearY = y + offset + 1;
-
-                        boolean overGear = mouseX >= gearX && mouseX <= gearX + gearSize && mouseY >= gearY && mouseY <= gearY + gearSize;
-                        if (mouseButton == 1) {
+                        if (mouseButton == 0 && mouseX >= x + width - 33 && mouseX <= x + width - 15) {
+                            module.setFavorite(!module.isFavorite());
+                            return;
+                        }
+                        if (mouseButton == 0 && mouseX >= x + width - 14) {
                             module.open = !module.open;
                             return;
                         }
-
-                        if (mouseButton == 0) {
-                            module.toggle();
-                        }
+                        if (mouseButton == 0) module.toggle();
 
                         return;
                     }
