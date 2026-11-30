@@ -3,6 +3,7 @@ import java.util.UUID;
 import com.isacofff.clientbase.Category;
 import com.isacofff.clientbase.modules.Module;
 import com.mojang.authlib.GameProfile;
+import net.lax1dude.eaglercraft.EaglercraftUUID;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.EntityOtherPlayerMP;
 import net.minecraft.client.multiplayer.WorldClient;
@@ -16,7 +17,7 @@ public final class FakePlayer extends Module {
  private void spawnDummy(){
   Minecraft mc=Minecraft.getMinecraft();if(mc.world==null||mc.player==null)return;
   removeDummy();
-  EntityOtherPlayerMP dummy=new EntityOtherPlayerMP(mc.world,new GameProfile(UUID.randomUUID(),"NesyxDummy"));
+  EntityOtherPlayerMP dummy=new EntityOtherPlayerMP(mc.world,new GameProfile(new EaglercraftUUID(UUID.randomUUID().toString()),"NesyxDummy"));
   dummy.copyLocationAndAnglesFrom(mc.player);dummy.rotationYawHead=mc.player.rotationYawHead;dummy.rotationPitch=mc.player.rotationPitch;
   mc.world.addEntityToWorld(FAKE_ENTITY_ID,dummy);spawnedWorld=mc.world;
  }
