@@ -19,6 +19,13 @@ public class Manager {
         modules.add(new KyzxxMusic());
         modules.add(new FullBright());
         modules.add(new AutoSprint());
+        modules.add(new Fly());
+        modules.add(new Parkour());
+        modules.add(new AutoWalk());
+        modules.add(new SafeWalk());
+        modules.add(new AutoSneak());
+        modules.add(new AutoSprintModule());
+        modules.add(new ElytraBoost());
         modules.add(new Zoom());
         modules.add(new NoHurtCam());
         modules.add(new Coordinates());

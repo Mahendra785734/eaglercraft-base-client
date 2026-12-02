@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - kyzxx-client-winter-features
+      - nesyx-movement-modules
   workflow_dispatch:
 
 permissions:
