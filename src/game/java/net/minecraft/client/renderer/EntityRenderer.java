@@ -1248,20 +1248,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.renderCloudsCheck(renderglobal, partialTicks, pass, d0, d1, d2);
 		}
 
-		// Client-side ChestESP overlay.
+		// Render enabled client modules once during the main world pass.
 		if (pass == 2 && com.isacofff.clientbase.Client.manager != null) {
-			com.isacofff.clientbase.modules.Module chestEsp = com.isacofff.clientbase.Client.manager.getModuleByName("ChestESP");
-			if (chestEsp instanceof com.isacofff.clientbase.modules.features.ChestESP) {
-				((com.isacofff.clientbase.modules.features.ChestESP) chestEsp).onRender3D(partialTicks);
-			}
-		}
-
-		// Client-side PlayerESP overlay.
-		if (pass == 2 && com.isacofff.clientbase.Client.manager != null) {
-			com.isacofff.clientbase.modules.Module playerEsp = com.isacofff.clientbase.Client.manager.getModuleByName("PlayerESP");
-			if (playerEsp instanceof com.isacofff.clientbase.modules.features.PlayerESP) {
-				((com.isacofff.clientbase.modules.features.PlayerESP) playerEsp).onRender3D(partialTicks);
-			}
+			com.isacofff.clientbase.Client.manager.onRender3D(partialTicks);
 		}
 
 		if (this.renderHand) {
@@ -1688,7 +1677,9 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 			this.fogColorBlue = f7;
 		}
 
-		GlStateManager.clearColor(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 0.0F);
+		com.isacofff.clientbase.modules.features.SkyColor skyColorModule=com.isacofff.clientbase.Client.manager==null?null:com.isacofff.clientbase.Client.manager.getModule(com.isacofff.clientbase.modules.features.SkyColor.class);
+        if(skyColorModule!=null&&skyColorModule.isEnabled()){this.fogColorRed=skyColorModule.getRed();this.fogColorGreen=skyColorModule.getGreen();this.fogColorBlue=skyColorModule.getBlue();}
+        GlStateManager.clearColor(this.fogColorRed, this.fogColorGreen, this.fogColorBlue, 0.0F);
 	}
 
 	/**
@@ -1759,6 +1750,8 @@ public class EntityRenderer implements IResourceManagerReloadListener {
 
         GlStateManager.enableColorMaterial();
         GlStateManager.enableFog();
+        com.isacofff.clientbase.modules.features.SkyColor skyColorFogModule=com.isacofff.clientbase.Client.manager==null?null:com.isacofff.clientbase.Client.manager.getModule(com.isacofff.clientbase.modules.features.SkyColor.class);
+        if(skyColorFogModule!=null&&skyColorFogModule.isEnabled()&&!skyColorFogModule.isFogEnabled())GlStateManager.disableFog();
 	}
 
 	public void func_191514_d(boolean p_191514_1_) {

@@ -9,14 +9,33 @@ public class Manager {
 
     public void init() {
         modules.add(new ClickGui());
+        modules.add(new ClientSettings());
         modules.add(new KeySounds());
+        modules.add(new Keystrokes());
         modules.add(new AutoCrystal());
         modules.add(new KillAura());
+        modules.add(new TpAura());
         modules.add(new TriggerBot());
         modules.add(new ChestESP());
         modules.add(new PlayerESP());
+        modules.add(new HealthTags());
+        modules.add(new HitmanRadar());
+        modules.add(new ItemESP());
+        modules.add(new MobESP());
+        modules.add(new Trajectories());
         modules.add(new Scaffold());
+        modules.add(new Spin());
         modules.add(new KyzxxMusic());
+        modules.add(new FastPlace());
+        modules.add(new AutoRespawn());
+        modules.add(new AutoTool());
+        modules.add(new HotbarRefill());
+        modules.add(new ChatModifier());
+        modules.add(new FakePlayer());
+        modules.add(new Tracers());
+        modules.add(new SkyColor());
+        modules.add(new ESP());
+        modules.add(new CityESP());
         modules.add(new FullBright());
         modules.add(new AutoSprint());
         modules.add(new Fly());
@@ -26,14 +45,14 @@ public class Manager {
         modules.add(new AutoSneak());
         modules.add(new AutoSprintModule());
         modules.add(new ElytraBoost());
-        modules.add(new Zoom());
-        modules.add(new NoHurtCam());
         modules.add(new Coordinates());
         modules.add(new ClickCPS());
         modules.add(new ArmorStatus());
         modules.add(new ModuleList());
         modules.add(new FPS());
         modules.add(new HudFeatures.DirectionHUD());
+        modules.add(new HudFeatures.CombatSessionHUD());
+        modules.add(new HudFeatures.BlockInfoHUD());
         modules.add(new HudFeatures.PotionHUD());
         modules.add(new HudFeatures.ItemCounter());
         modules.add(new HudFeatures.ClockHUD());
@@ -97,6 +116,10 @@ public class Manager {
 
     public void onTick() {
         for (Module m : modules) if (m.isEnabled()) m.onUpdate();
+    }
+
+    public void onRender3D(float partialTicks) {
+        for (Module m : modules) if (m.isEnabled()) m.onRender3D(partialTicks);
     }
 
     public ArrayList<Module> getModules() { return modules; }

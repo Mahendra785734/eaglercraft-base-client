@@ -385,6 +385,9 @@ public class GuiIngame extends Gui {
 				}
 			}
 		}
+		renderKyzxxExtraHud(i);
+		renderCreamyKeys(i, j);
+		renderNesyxWatermark(i);
 	}
 
 	private boolean isKyzxxModuleEnabled(String name) {
@@ -717,11 +720,37 @@ public class GuiIngame extends Gui {
 	}
 
 	private void drawKyzxxKey(String label, int x, int y, boolean pressed, int width) {
-		int background = pressed ? 0xE6A56B28 : 0xC8171D27;
+		int background = pressed ? 0xE6266E65 : 0xC8171D27;
 		drawRect(x, y, x + width, y + 19, background);
-		drawRect(x, y, x + width, y + 1, 0xFFFFC45C);
+		drawRect(x, y, x + width, y + 1, 0xFF70E1D1);
 		int textWidth = this.getFontRenderer().getStringWidth(label);
-		this.getFontRenderer().drawStringWithShadow(label, x + (width - textWidth) / 2.0F, y + 6.0F, 0xFFFFFFFF);
+		this.getFontRenderer().drawStringWithShadow(label, x + (width - textWidth) / 2.0F, y + 6.0F,
+				pressed ? 0xFFFFFFFF : 0xFFD9E4EE);
+	}
+
+	private void renderCreamyKeys(int screenWidth, int screenHeight) {
+		if (this.mc.player == null || this.mc.gameSettings.hideGUI
+				|| !isKyzxxModuleEnabled("CreamyKeys")) return;
+		int x = 8;
+		int y = Math.max(8, screenHeight - 84);
+		GameSettings keys = this.mc.gameSettings;
+		drawKyzxxKey("W", x + 24, y, keys.keyBindForward.isKeyDown());
+		drawKyzxxKey("A", x, y + 21, keys.keyBindLeft.isKeyDown());
+		drawKyzxxKey("S", x + 24, y + 21, keys.keyBindBack.isKeyDown());
+		drawKyzxxKey("D", x + 48, y + 21, keys.keyBindRight.isKeyDown());
+		drawKyzxxKey("SPACE", x, y + 42, keys.keyBindJump.isKeyDown(), 70);
+		drawKyzxxKey("LMB", x + 76, y, keys.keyBindAttack.isKeyDown(), 32);
+		drawKyzxxKey("RMB", x + 76, y + 21, keys.keyBindUseItem.isKeyDown(), 32);
+	}
+
+	private void renderNesyxWatermark(int screenWidth) {
+		if (this.mc.gameSettings.hideGUI) return;
+		String label = "NESYX CLIENT";
+		int width = this.getFontRenderer().getStringWidth(label);
+		int left = screenWidth - width - 22;
+		drawRect(left - 7, 5, screenWidth - 8, 23, 0xD9101722);
+		drawRect(left - 7, 5, left - 5, 23, 0xFF70E1D1);
+		this.getFontRenderer().drawStringWithShadow(label, left, 10, 0xFF70E1D1);
 	}
 
 	public void renderAttackIndicator(float p_184045_1_, ScaledResolution p_184045_2_) {

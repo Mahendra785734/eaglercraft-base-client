@@ -1,10 +1,11 @@
-name: Build KYZXX Offline Client
+name: Build NESYX Animated Offline Client
 
 on:
   push:
     branches:
       - kyzxx-client-winter-features
       - nesyx-movement-modules
+      - nesyx-render-ui-refresh
   workflow_dispatch:
 
 permissions:
@@ -30,7 +31,7 @@ jobs:
       - name: Verify offline HTML output
         run: |
           test -s javascript/Eaglercraft_1.12_Offline_en_US.html
-          grep -q 'KYZXX CLIENT' javascript/Eaglercraft_1.12_Offline_en_US.html || true
+          grep -q 'NESYX CLIENT' javascript/Eaglercraft_1.12_Offline_en_US.html || true
           ls -lh javascript/Eaglercraft_1.12_Offline_en_US.html
       - name: Upload compiled offline client
         uses: actions/upload-artifact@v4

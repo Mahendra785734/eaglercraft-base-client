@@ -6,6 +6,7 @@ public enum Category {
     Movement,
     Player,
     Render,
+    HUD,
     World,
     Misc
 }

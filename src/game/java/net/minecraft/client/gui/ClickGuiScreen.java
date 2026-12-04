@@ -2,6 +2,7 @@ package net.minecraft.client.gui;
 
 import com.isacofff.clientbase.Client;
 import com.isacofff.clientbase.modules.Module;
+import com.isacofff.clientbase.modules.features.ClientSettings;
 import com.isacofff.clientbase.settings.Setting;
 import com.isacofff.clientbase.settings.Setting.BooleanSetting;
 import com.isacofff.clientbase.settings.Setting.ModeSetting;
@@ -19,29 +20,33 @@ import java.util.ArrayList;
 
 public class ClickGuiScreen extends GuiScreen {
 
-    //I won't go into too much detail here but if you need help contact me on discord, reach out to me.
-    //Discord : isacofff
-
     private static final int PANEL_BG = 0xE6121722;
-    private static final int PANEL_OUTLINE = 0xFFB88A3B;
-    private static final int MODULE_ENABLED = 0xFF73501F;
-    private static final int MODULE_DISABLED = 0xD9232B38;
-    private static final int TEXT_COLOR = -1;
-    private static final int ACCENT_COLOR = 0xFFFFC45C;
+    private static final int PANEL_OUTLINE = 0xFF5B8DEF;
+    private static final int MODULE_ENABLED = 0xFF254D67;
+    private static final int MODULE_DISABLED = 0xD91C2638;
+    private static final int TEXT_COLOR = 0xFFF2F5FF;
+    private static final int ACCENT_COLOR = 0xFF70E1D1;
+    private static final int PURPLE_ACCENT = 0xFFB78CFF;
+    private static final int PINK_ACCENT = 0xFFFF7AA8;
     private static final int PANEL_MOVE_SPEED = 15;
     private static final int SLIDER_BG = 0xFF414B59;
-    private static final int SLIDER_FILL = 0xFFFFB84D;
+    private static final int SLIDER_FILL = 0xFF70E1D1;
     private static final int SLIDER_KNOB = -1;
 
     private final ArrayList<Panel> panels = new ArrayList<>();
     private Module listeningForKeybind = null;
     private String searchText = "";
     private boolean searchFocused = false;
+    private Category selectedCategory = null;
+    private boolean favoritesOnly = false;
+    private static final String[] SIDEBAR_ITEMS = {"Home", "Favorites", "Combat", "Movement", "Player", "Render", "HUD", "World", "Misc", "Client Settings", "Edit HUD"};
 
     private ArrayList<Module> getVisibleModules(Category category) {
         ArrayList<Module> visible = new ArrayList<>();
         String query = searchText.trim().toLowerCase();
-        for (Module module : Client.INSTANCE.manager.getModulesByCategory(category)) {
+        for (Module module : Client.INSTANCE.manager.getModules()) {
+            if (favoritesOnly && !module.isFavorite()) continue;
+            if (category != null && module.getCategory() != category) continue;
             if (query.isEmpty() || module.getName().toLowerCase().contains(query)
                     || module.getDescription().toLowerCase().contains(query)) {
                 visible.add(module);
@@ -50,15 +55,61 @@ public class ClickGuiScreen extends GuiScreen {
         return visible;
     }
 
-    public ClickGuiScreen() {
-        int x = 1;
-        int y = 34;
 
-        for (Category cat : Category.values()) {
-            //Cat :3
-            panels.add(new Panel(cat, x, y));
-            x += 112;
+    private int getAccentColor() {
+        String theme = ClientSettings.THEME.getValue();
+        double phase = System.currentTimeMillis() / 900.0D;
+        int pulse = (int)(Math.sin(phase) * 18.0D);
+        if ("Ocean".equals(theme)) return 0xFF000000 | (Math.min(255, 60 + pulse) << 16) | (Math.min(255, 190 + pulse) << 8) | Math.min(255, 232 + pulse / 2);
+        if ("Sunset".equals(theme)) return 0xFF000000 | (Math.min(255, 255 + pulse / 3) << 16) | (Math.min(255, 106 + pulse) << 8) | Math.min(255, 32 + pulse / 2);
+        if ("Midnight".equals(theme)) {
+            int shift = (int)((Math.sin(phase * 0.7D) + 1.0D) * 18.0D);
+            return 0xFF000000 | (181 + shift << 16) | (156 + shift / 2 << 8) | 0xFF;
         }
+        int wave = (int)((Math.sin(phase * 0.8D) + 1.0D) * 0.5D * 255.0D);
+        int red = 80 + wave / 7;
+        int green = 205 - wave / 5;
+        int blue = 220 + wave / 7;
+        return 0xFF000000 | (red << 16) | (green << 8) | Math.min(255, blue);
+    }
+
+    private int getOutlineColor() {
+        if ("Glass".equals(ClientSettings.THEME.getValue())) {
+            int alpha = 150 + (int)((Math.sin(System.currentTimeMillis() / 420.0D) + 1.0D) * 42.0D);
+            return (alpha << 24) | 0x00FFFFFF;
+        }
+        return getAccentColor();
+    }
+
+    private int getShimmerOffset(int width) {
+        if (width <= 0) return 0;
+        return (int)((System.currentTimeMillis() / 12L) % (width + 32)) - 32;
+    }
+
+    private int getPanelColor() {
+        if ("Glass".equals(ClientSettings.THEME.getValue())) return 0xA91B2635;
+        if ("Ocean".equals(ClientSettings.THEME.getValue())) return 0xE6102635;
+        if ("Sunset".equals(ClientSettings.THEME.getValue())) return 0xE9281C2B;
+        return 0xE6121722;
+    }
+
+    private int getEnabledColor() {
+        if ("Ocean".equals(ClientSettings.THEME.getValue())) return 0xC52A6577;
+        if ("Sunset".equals(ClientSettings.THEME.getValue())) return 0xC56B3C55;
+        if ("Midnight".equals(ClientSettings.THEME.getValue())) return 0xC5423B68;
+        return 0xB52A5960;
+    }
+
+    private int getRowColor() {
+        return "Glass".equals(ClientSettings.THEME.getValue()) ? 0x704D6174 : 0xD91C2638;
+    }
+
+    private int getSliderBgColor() {
+        return "Glass".equals(ClientSettings.THEME.getValue()) ? 0x806B7D8E : 0xFF414B59;
+    }
+
+    public ClickGuiScreen() {
+        panels.add(new Panel(selectedCategory, 124, 38));
     }
 
 
@@ -115,14 +166,35 @@ public class ClickGuiScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 
         this.drawDefaultBackground();
-        fontRendererObj.drawString("NESYX", 12, 12, 0xFFFFC45C);
-        fontRendererObj.drawString("MODULES", 12, 23, 0xFFB8C1CF);
+        drawRect(0, 0, 112, this.height, 0xD90D121B);
+        drawRect(110, 0, 112, this.height, getAccentColor());
+        if ("Glass".equals(ClientSettings.THEME.getValue())) {
+            int glowY = (int)((System.currentTimeMillis() / 9L) % (this.height + 48)) - 48;
+            drawRect(6, glowY, 105, glowY + 18, 0x20FFFFFF);
+        }
+        fontRendererObj.drawString("NESYX", 12, 12, getAccentColor());
+        fontRendererObj.drawString("GLASS EDITION", 12, 23, 0xFFB8C1CF);
+        for (int i = 0; i < SIDEBAR_ITEMS.length; i++) {
+            int sy = 42 + i * 21;
+            boolean active = (i == 0 && selectedCategory == null && !favoritesOnly)
+                    || (i == 1 && favoritesOnly)
+                    || (i == 2 && selectedCategory == Category.Combat)
+                    || (i == 3 && selectedCategory == Category.Movement)
+                    || (i == 4 && selectedCategory == Category.Player)
+                    || (i == 5 && selectedCategory == Category.Render)
+                    || (i == 6 && selectedCategory != null && "HUD".equals(selectedCategory.name()))
+                    || (i == 7 && selectedCategory == Category.World)
+                    || (i == 8 && selectedCategory == Category.Misc)
+                    || (i == 9 && selectedCategory == Category.Client);
+            if (active) drawRect(6, sy - 3, 105, sy + 16, 0xFF263448);
+            fontRendererObj.drawString(SIDEBAR_ITEMS[i], 13, sy, active ? getAccentColor() : (i == 1 ? PURPLE_ACCENT : 0xFFD1D7E0));
+        }
         drawRect(this.width - 78, 8, this.width - 8, 27, 0xFFB88A3B);
         drawRect(this.width - 77, 9, this.width - 9, 26, 0xF0121722);
         fontRendererObj.drawString("COSMETICS", this.width - 72, 14, 0xFFFFC45C);
 
-        int searchWidth = Math.min(260, this.width - 24);
-        int searchX = (this.width - searchWidth) / 2;
+        int searchWidth = Math.min(260, this.width - 142);
+        int searchX = 124 + Math.max(0, (this.width - 124 - searchWidth) / 2);
         drawRect(searchX - 1, 8, searchX + searchWidth + 1, 27, 0xFFB88A3B);
         drawRect(searchX, 9, searchX + searchWidth, 26, 0xF0121722);
         String searchLabel = searchText.isEmpty() ? "Search modules..." : searchText;
@@ -135,10 +207,6 @@ public class ClickGuiScreen extends GuiScreen {
 
         super.drawScreen(mouseX, mouseY, partialTicks);
 
-        drawRect(6, this.height - 19, this.width - 6, this.height - 5, 0xB810141C);
-        fontRendererObj.drawString("NESYX CLIENT  |  RIGHT CLICK MODULE FOR SETTINGS", 12, this.height - 15, 0xFFFFC45C);
-        fontRendererObj.drawString("EDIT HUD", this.width / 2 - 28, this.height - 15, 0xFFFFFFFF);
-        fontRendererObj.drawString("RSHIFT: GUI", this.width - 78, this.height - 15, 0xFFD7DCE5);
         if (listeningForKeybind != null) {
             drawRect(6, 6, this.width - 6, 20, 0xD910141C);
             fontRendererObj.drawString("PRESS A KEY FOR " + listeningForKeybind.getName() + "  |  ESC CANCEL  |  BACKSPACE CLEAR", 12, 10, ACCENT_COLOR);
@@ -162,8 +230,25 @@ public class ClickGuiScreen extends GuiScreen {
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
 
-        int searchWidth = Math.min(260, this.width - 24);
-        int searchX = (this.width - searchWidth) / 2;
+        int searchWidth = Math.min(260, this.width - 142);
+        int searchX = 124 + Math.max(0, (this.width - 124 - searchWidth) / 2);
+        if (mouseButton == 0 && mouseX >= 0 && mouseX <= 112 && mouseY >= 39 && mouseY <= 42 + SIDEBAR_ITEMS.length * 21) {
+            int item = (mouseY - 39) / 21;
+            if (item >= 0 && item < SIDEBAR_ITEMS.length) {
+                if (item == 10) {
+                    searchFocused = false;
+                    mc.displayGuiScreen(new HudEditorScreen());
+                    return;
+                }
+                favoritesOnly = item == 1;
+                selectedCategory = item <= 1 ? null : item == 2 ? Category.Combat : item == 3 ? Category.Movement
+                        : item == 4 ? Category.Player : item == 5 ? Category.Render
+                        : item == 6 ? Category.HUD : item == 7 ? Category.World : item == 8 ? Category.Misc : Category.Client;
+                panels.get(0).category = selectedCategory;
+                panels.get(0).scrollOffset = 0;
+            }
+            return;
+        }
         if (mouseButton == 0 && mouseY >= 8 && mouseY <= 27 && mouseX >= searchX && mouseX <= searchX + searchWidth) {
             searchFocused = true;
             return;
@@ -179,13 +264,7 @@ public class ClickGuiScreen extends GuiScreen {
             mc.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 0.65F));
         }
 
-        if (mouseButton == 0 && mouseY >= this.height - 19 && mouseY <= this.height - 5
-                && mouseX >= this.width / 2 - 34 && mouseX <= this.width / 2 + 34) {
-            mc.displayGuiScreen(new HudEditorScreen());
-            return;
-        }
-
-        for (Panel panel : panels) {
+for (Panel panel : panels) {
             panel.mouseClicked(mouseX, mouseY, mouseButton);
         }
 
@@ -260,6 +339,7 @@ public class ClickGuiScreen extends GuiScreen {
             this.category = category;
             this.x = x;
             this.y = y;
+            this.width = Math.max(108, ClickGuiScreen.this.width - 138);
         }
 
         private boolean hasSettings(Module module) {
@@ -267,7 +347,7 @@ public class ClickGuiScreen extends GuiScreen {
         }
 
         public String getHoveredDescription(int mouseX, int mouseY) {
-            if (!open || mouseY > ClickGuiScreen.this.height - 24) return null;
+            if (!open || mouseY > ClickGuiScreen.this.height - 8) return null;
             clampScrollOffset();
 
             int offset = height - scrollOffset;
@@ -296,6 +376,7 @@ public class ClickGuiScreen extends GuiScreen {
 
         public void draw(int mouseX, int mouseY) {
             clampScrollOffset();
+            this.width = Math.max(108, ClickGuiScreen.this.width - 138);
 
             if (!Mouse.isButtonDown(0)) {
                 dragging = false;
@@ -309,36 +390,50 @@ public class ClickGuiScreen extends GuiScreen {
             if (open) {
                 drawOutline(x, y, x + width, y + getTotalHeight(), PANEL_OUTLINE);
             } else {
-                drawOutline(x, y, x + width, y + height, PANEL_OUTLINE);
+                drawOutline(x, y, x + width, y + height, getOutlineColor());
             }
 
-            drawRect(x, y, x + width, y + height, PANEL_BG);
+            drawRect(x, y, x + width, y + height, getPanelColor());
+            if ("Glass".equals(ClientSettings.THEME.getValue())) {
+                int shimmerX = x + getShimmerOffset(width);
+                drawRect(shimmerX, y + 1, shimmerX + 18, y + height - 1, 0x24FFFFFF);
+                drawRect(x + 1, y + height - 2, x + width - 1, y + height - 1, getOutlineColor());
+            }
 
-            fontRendererObj.drawString(category.name(), x + 4, y + 4, TEXT_COLOR);
+            fontRendererObj.drawString(category == null ? (favoritesOnly ? "FAVORITES" : "HOME") : category.name(), x + 4, y + 4, TEXT_COLOR);
 
             if (open) {
 
                 int offset = height - scrollOffset;
-                int visibleBottom = ClickGuiScreen.this.height - 24;
+                int visibleBottom = ClickGuiScreen.this.height - 8;
 
                 for (Module module : getVisibleModules(category)) {
                     int rowY = y + offset;
                     if (rowY + 14 >= y + height && rowY + 14 <= visibleBottom) {
-                        drawRect(x, rowY, x + width, rowY + 14, module.isEnabled() ? MODULE_ENABLED : MODULE_DISABLED);
+                        drawRect(x, rowY, x + width, rowY + 14, module.isEnabled() ? getEnabledColor() : getRowColor());
+                        if ("Cards".equals(ClientSettings.LAYOUT.getValue())) drawRect(x + 2, rowY + 1, x + width - 2, rowY + 13, module.isEnabled() ? getEnabledColor() : getRowColor());
+                        drawRect(x + width - 31, rowY + 2, x + width - 17, rowY + 12, module.isFavorite() ? 0xFF493B68 : getRowColor());
+                        fontRendererObj.drawString(module.isFavorite() ? "★" : "☆", x + width - 29, rowY + 3, module.isFavorite() ? PINK_ACCENT : 0xFF9AA8BD);
+                        drawRect(x + width - 14, rowY + 2, x + width - 3, rowY + 12, getRowColor());
                         String symbol = module.open ? "-" : "+";
-                        fontRendererObj.drawString(symbol, x + width - 10, rowY + 4, ACCENT_COLOR);
-                        fontRendererObj.drawString(module.getName(), x + 4, rowY + 4, TEXT_COLOR);
+                        fontRendererObj.drawString(symbol, x + width - 11, rowY + 3, ACCENT_COLOR);
+                        fontRendererObj.drawString(module.getName(), x + 5, rowY + 4, TEXT_COLOR);
+                        if (module.isEnabled()) {
+                            if ("Lines".equals(ClientSettings.LAYOUT.getValue())) drawRect(x, rowY + 13, x + width, rowY + 14, getAccentColor());
+                            else if ("Cards".equals(ClientSettings.LAYOUT.getValue())) drawOutline(x + 1, rowY + 1, x + width - 1, rowY + 13, getAccentColor());
+                            else drawRect(x, rowY, x + 2, rowY + 14, getAccentColor());
+                        }
                     }
                     offset += 14;
 
                     if (module.open) {
                         int bindY = y + offset;
                         if (bindY + 14 >= y + height && bindY + 14 <= visibleBottom) {
-                            drawRect(x, bindY, x + width, bindY + 14, 0xD51B2634);
+                            drawRect(x, bindY, x + width, bindY + 14, getRowColor());
                             String bindText = listeningForKeybind == module ? "Press a key..." :
                                 "Keybind: " + (module.getKeybind() == 0 ? "None" : Keyboard.getKeyName(module.getKeybind()));
                             fontRendererObj.drawString(fontRendererObj.trimStringToWidth(bindText, width - 8), x + 4, bindY + 4,
-                                listeningForKeybind == module ? ACCENT_COLOR : 0xFFD7DCE5);
+                                listeningForKeybind == module ? getAccentColor() : 0xFFD7DCE5);
                         }
                         offset += 14;
                     }
@@ -347,7 +442,7 @@ public class ClickGuiScreen extends GuiScreen {
                         for (Setting<?> setting : module.getSettings()) {
                             int settingY = y + offset;
                             if (settingY + 14 >= y + height && settingY + 14 <= visibleBottom) {
-                                drawRect(x, settingY, x + width, settingY + 14, MODULE_DISABLED);
+                                drawRect(x, settingY, x + width, settingY + 14, getRowColor());
                                 drawSetting(setting, x, settingY);
                             }
                             offset += 14;
@@ -360,29 +455,32 @@ public class ClickGuiScreen extends GuiScreen {
         private void drawSetting(Setting<?> s, int x, int y) {
 
             if (s instanceof BooleanSetting bs) {
-                String label = bs.getName() + " : " + bs.getValue();
-                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 8), x + 4, y + 4, TEXT_COLOR);
+                String label = bs.getName();
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 48), x + 7, y + 4, 0xFFDCE5F4);
+                drawRect(x + width - 39, y + 3, x + width - 8, y + 11, bs.getValue() ? 0xFF247D70 : 0xFF465268);
+                fontRendererObj.drawString(bs.getValue() ? "ON" : "OFF", x + width - 33, y + 4, bs.getValue() ? getAccentColor() : 0xFFCBD3E0);
                 return;
             }
 
             if (s instanceof ModeSetting ms) {
-                String label = ms.getName() + " : " + ms.getValue() + " ...";
-                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 8), x + 4, y + 4, TEXT_COLOR);
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(ms.getName(), width / 2), x + 7, y + 4, 0xFFDCE5F4);
+                String value = "‹ " + ms.getValue() + " ›";
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(value, width / 2 - 10), x + width - fontRendererObj.getStringWidth(value) - 7, y + 4, PURPLE_ACCENT);
                 return;
             }
 
             if (s instanceof NumberSetting number) {
                 drawRect(x, y, x + width, y + 14, MODULE_DISABLED);
-                String label = number.getName() + " : " + number.getValue();
-                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 8), x + 4, y + 4, TEXT_COLOR);
+                String label = number.getName() + "  " + number.getValue();
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 14), x + 7, y + 3, 0xFFDCE5F4);
                 int barX = x + 4;
                 int barY = y + 12;
                 int barW = width - 8;
                 int barH = 2;
-                drawRect(barX, barY, barX + barW, barY + barH, SLIDER_BG);
+                drawRect(barX, barY, barX + barW, barY + barH, getSliderBgColor());
                 double percent = (number.getValue() - number.getMin()) / (number.getMax() - number.getMin());
                 int fillW = (int)(percent * barW);
-                drawRect(barX, barY, barX + fillW, barY + barH, SLIDER_FILL);
+                drawRect(barX, barY, barX + fillW, barY + barH, getAccentColor());
                 int knobX = barX + fillW;
                 drawRect(knobX - 1, barY, knobX + 1, barY + barH, SLIDER_KNOB);
             }
@@ -428,7 +526,7 @@ public class ClickGuiScreen extends GuiScreen {
                 return;
             }
 
-            if (mouseY > ClickGuiScreen.this.height - 24) return;
+            if (mouseY > ClickGuiScreen.this.height - 8) return;
 
             if (open) {
 
@@ -438,19 +536,15 @@ public class ClickGuiScreen extends GuiScreen {
 
                     if (isHover(mouseX, mouseY, x, y + offset, width, 14)) {
 
-                        int gearSize = 12;
-                        int gearX = x + width - gearSize - 4;
-                        int gearY = y + offset + 1;
-
-                        boolean overGear = mouseX >= gearX && mouseX <= gearX + gearSize && mouseY >= gearY && mouseY <= gearY + gearSize;
-                        if (mouseButton == 1) {
+                        if (mouseButton == 0 && mouseX >= x + width - 33 && mouseX <= x + width - 15) {
+                            module.setFavorite(!module.isFavorite());
+                            return;
+                        }
+                        if (mouseButton == 0 && mouseX >= x + width - 14) {
                             module.open = !module.open;
                             return;
                         }
-
-                        if (mouseButton == 0) {
-                            module.toggle();
-                        }
+                        if (mouseButton == 0) module.toggle();
 
                         return;
                     }
@@ -522,7 +616,7 @@ public class ClickGuiScreen extends GuiScreen {
         }
 
         private int getMaxScroll() {
-            int available = Math.max(0, ClickGuiScreen.this.height - 24 - y);
+            int available = Math.max(0, ClickGuiScreen.this.height - 8 - y);
             return Math.max(0, getContentHeight() - available);
         }
 
@@ -537,7 +631,7 @@ public class ClickGuiScreen extends GuiScreen {
 
         private int getTotalHeight() {
             clampScrollOffset();
-            return Math.min(getContentHeight(), Math.max(height, ClickGuiScreen.this.height - 24 - y));
+            return Math.min(getContentHeight(), Math.max(height, ClickGuiScreen.this.height - 8 - y));
         }
     }
 

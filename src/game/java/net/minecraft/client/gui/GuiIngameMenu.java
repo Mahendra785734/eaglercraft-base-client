@@ -223,7 +223,7 @@ public class GuiIngameMenu extends GuiScreen {
         drawRect(panelX - 12, panelY - 18, panelX + panelWidth + 12, panelY - 15, 0xFFFFC15A);
         drawRect(panelX - 12, panelY - 15, panelX - 10, panelY + 180, 0xFF8B6538);
         drawRect(panelX + panelWidth + 10, panelY - 15, panelX + panelWidth + 12, panelY + 180, 0xFF343D4A);
-        this.drawString(this.fontRendererObj, "KYZXX CLIENT", panelX, panelY - 9, 0xFFFFC15A);
+        this.drawString(this.fontRendererObj, "NESYX CLIENT", panelX, panelY - 9, 0xFFFFC15A);
         this.drawString(this.fontRendererObj, "GAME MENU  |  EAGLERCRAFT 1.12.2", panelX, panelY + 5, 0xFFB8C1CE);
         String titleStr = I18n.format("menu.game", new Object[0]);
         int titleStrWidth = fontRendererObj.getStringWidth(titleStr);

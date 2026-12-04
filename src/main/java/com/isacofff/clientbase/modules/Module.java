@@ -11,6 +11,7 @@ public abstract class Module {
     private Category category;
     private boolean enabled;
     private int keybind = 0;
+    private boolean favorite = false;
 
     public boolean open = false;
 
@@ -29,6 +30,10 @@ public abstract class Module {
     public boolean isEnabled() { return enabled; }
 
     public int getKeybind() { return keybind; }
+
+    public boolean isFavorite() { return favorite; }
+
+    public void setFavorite(boolean favorite) { this.favorite = favorite; }
 
     public void setKeybind(int keybind) { this.keybind = keybind; }
 
@@ -62,5 +67,6 @@ public abstract class Module {
     public void onEnable() {}
     public void onDisable() {}
     public void onUpdate() {}
+    public void onRender3D(float partialTicks) {}
 
 }

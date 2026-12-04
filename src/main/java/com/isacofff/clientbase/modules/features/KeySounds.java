@@ -11,14 +11,8 @@ import net.minecraft.util.SoundEvent;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * CreamyKeys-style keyboard and mouse feedback.
- *
- * The upstream CreamyKeys repository does not ship its referenced audio files,
- * so these profiles use distinct sounds already included with Minecraft.
- * Input is observed only through Eaglercraft's in-game event queue.
- */
-public class KeySounds extends Module {
+/** Optional keyboard and mouse sound feedback using built-in game sounds. */
+public final class KeySounds extends Module {
     private static final String[] PROFILES = new String[] {
             "Blue ABS", "Blue ABS 2", "Black ABS", "Black PBT",
             "Brown ABS", "Brown PBT", "Red ABS"
@@ -34,8 +28,7 @@ public class KeySounds extends Module {
     private final Set<Integer> pressedKeys = new HashSet<Integer>();
 
     public KeySounds() {
-        super("CreamyKeys", Category.Client);
-        this.description = "Keyboard and mouse sounds with selectable profiles, volume, and amplification.";
+        super("KeySounds", "Plays keyboard and mouse sounds with selectable profiles.", Category.Client);
         settings.add(allKeys);
         settings.add(keyboardPack);
         settings.add(mouseKeys);
@@ -58,20 +51,14 @@ public class KeySounds extends Module {
         pressedKeys.remove(keyCode);
     }
 
-    public void play(int keyCode) {
-        play(keyCode, false);
-    }
-
-    public void play(int keyCode, boolean secondary) {
-        if (secondary) {
+    public void play(int keyCode, boolean mouseInput) {
+        if (mouseInput) {
             if (!mouseKeys.getValue()) return;
         } else if (!allKeys.getValue()) {
             return;
         }
-
-        boolean fresh = pressedKeys.add(keyCode);
-        if (!fresh) return;
-        playProfile(secondary ? mousePack.getValue() : keyboardPack.getValue(), keyCode);
+        if (!pressedKeys.add(keyCode)) return;
+        playProfile(mouseInput ? mousePack.getValue() : keyboardPack.getValue(), keyCode);
     }
 
     public void playMouse(int button) {
