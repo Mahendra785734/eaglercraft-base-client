@@ -58,16 +58,32 @@ public class ClickGuiScreen extends GuiScreen {
 
     private int getAccentColor() {
         String theme = ClientSettings.THEME.getValue();
-        long phase = System.currentTimeMillis() / 18L;
-        int pulse = (int)(Math.sin(phase * 0.045D) * 12.0D);
-        if ("Ocean".equals(theme)) return 0xFF000000 | (Math.min(255, 60 + pulse) << 16) | (Math.min(255, 190 + pulse) << 8) | 0xE8;
-        if ("Sunset".equals(theme)) return 0xFF000000 | 0xFF6A20 | (Math.min(255, 125 + pulse) << 8) | 0xFF;
-        if ("Midnight".equals(theme)) return 0xFFB59CFF;
-        return 0xFF70E1D1;
+        double phase = System.currentTimeMillis() / 900.0D;
+        int pulse = (int)(Math.sin(phase) * 18.0D);
+        if ("Ocean".equals(theme)) return 0xFF000000 | (Math.min(255, 60 + pulse) << 16) | (Math.min(255, 190 + pulse) << 8) | Math.min(255, 232 + pulse / 2);
+        if ("Sunset".equals(theme)) return 0xFF000000 | (Math.min(255, 255 + pulse / 3) << 16) | (Math.min(255, 106 + pulse) << 8) | Math.min(255, 32 + pulse / 2);
+        if ("Midnight".equals(theme)) {
+            int shift = (int)((Math.sin(phase * 0.7D) + 1.0D) * 18.0D);
+            return 0xFF000000 | (181 + shift << 16) | (156 + shift / 2 << 8) | 0xFF;
+        }
+        int wave = (int)((Math.sin(phase * 0.8D) + 1.0D) * 0.5D * 255.0D);
+        int red = 80 + wave / 7;
+        int green = 205 - wave / 5;
+        int blue = 220 + wave / 7;
+        return 0xFF000000 | (red << 16) | (green << 8) | Math.min(255, blue);
     }
 
     private int getOutlineColor() {
-        return "Glass".equals(ClientSettings.THEME.getValue()) ? 0xBFFFFFFF : getAccentColor();
+        if ("Glass".equals(ClientSettings.THEME.getValue())) {
+            int alpha = 150 + (int)((Math.sin(System.currentTimeMillis() / 420.0D) + 1.0D) * 42.0D);
+            return (alpha << 24) | 0x00FFFFFF;
+        }
+        return getAccentColor();
+    }
+
+    private int getShimmerOffset(int width) {
+        if (width <= 0) return 0;
+        return (int)((System.currentTimeMillis() / 12L) % (width + 32)) - 32;
     }
 
     private int getPanelColor() {
@@ -152,6 +168,10 @@ public class ClickGuiScreen extends GuiScreen {
         this.drawDefaultBackground();
         drawRect(0, 0, 112, this.height, 0xD90D121B);
         drawRect(110, 0, 112, this.height, getAccentColor());
+        if ("Glass".equals(ClientSettings.THEME.getValue())) {
+            int glowY = (int)((System.currentTimeMillis() / 9L) % (this.height + 48)) - 48;
+            drawRect(6, glowY, 105, glowY + 18, 0x20FFFFFF);
+        }
         fontRendererObj.drawString("NESYX", 12, 12, getAccentColor());
         fontRendererObj.drawString("GLASS EDITION", 12, 23, 0xFFB8C1CF);
         for (int i = 0; i < SIDEBAR_ITEMS.length; i++) {
@@ -374,6 +394,11 @@ for (Panel panel : panels) {
             }
 
             drawRect(x, y, x + width, y + height, getPanelColor());
+            if ("Glass".equals(ClientSettings.THEME.getValue())) {
+                int shimmerX = x + getShimmerOffset(width);
+                drawRect(shimmerX, y + 1, shimmerX + 18, y + height - 1, 0x24FFFFFF);
+                drawRect(x + 1, y + height - 2, x + width - 1, y + height - 1, getOutlineColor());
+            }
 
             fontRendererObj.drawString(category == null ? (favoritesOnly ? "FAVORITES" : "HOME") : category.name(), x + 4, y + 4, TEXT_COLOR);
 
