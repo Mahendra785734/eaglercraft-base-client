@@ -2,6 +2,7 @@ package net.minecraft.client.gui;
 
 import com.isacofff.clientbase.Client;
 import com.isacofff.clientbase.modules.Module;
+import com.isacofff.clientbase.modules.features.ClientSettings;
 import com.isacofff.clientbase.settings.Setting;
 import com.isacofff.clientbase.settings.Setting.BooleanSetting;
 import com.isacofff.clientbase.settings.Setting.ModeSetting;
@@ -38,7 +39,7 @@ public class ClickGuiScreen extends GuiScreen {
     private boolean searchFocused = false;
     private Category selectedCategory = null;
     private boolean favoritesOnly = false;
-    private static final String[] SIDEBAR_ITEMS = {"Home", "Favorites", "Combat", "Movement", "Player", "Render", "HUD", "World", "Misc", "Edit HUD"};
+    private static final String[] SIDEBAR_ITEMS = {"Home", "Favorites", "Combat", "Movement", "Player", "Render", "HUD", "World", "Misc", "Client Settings", "Edit HUD"};
 
     private ArrayList<Module> getVisibleModules(Category category) {
         ArrayList<Module> visible = new ArrayList<>();
@@ -54,7 +55,43 @@ public class ClickGuiScreen extends GuiScreen {
         return visible;
     }
 
-    public ClickGuiScreen() {
+
+    private int getAccentColor() {
+        String theme = ClientSettings.THEME.getValue();
+        long phase = System.currentTimeMillis() / 18L;
+        int pulse = (int)(Math.sin(phase * 0.045D) * 12.0D);
+        if ("Ocean".equals(theme)) return 0xFF000000 | (Math.min(255, 60 + pulse) << 16) | (Math.min(255, 190 + pulse) << 8) | 0xE8;
+        if ("Sunset".equals(theme)) return 0xFF000000 | 0xFF6A20 | (Math.min(255, 125 + pulse) << 8) | 0xFF;
+        if ("Midnight".equals(theme)) return 0xFFB59CFF;
+        return 0xFF70E1D1;
+    }
+
+    private int getOutlineColor() {
+        return "Glass".equals(ClientSettings.THEME.getValue()) ? 0xBFFFFFFF : getAccentColor();
+    }
+
+    private int getPanelColor() {
+        if ("Glass".equals(ClientSettings.THEME.getValue())) return 0xA91B2635;
+        if ("Ocean".equals(ClientSettings.THEME.getValue())) return 0xE6102635;
+        if ("Sunset".equals(ClientSettings.THEME.getValue())) return 0xE9281C2B;
+        return 0xE6121722;
+    }
+
+    private int getEnabledColor() {
+        if ("Ocean".equals(ClientSettings.THEME.getValue())) return 0xC52A6577;
+        if ("Sunset".equals(ClientSettings.THEME.getValue())) return 0xC56B3C55;
+        if ("Midnight".equals(ClientSettings.THEME.getValue())) return 0xC5423B68;
+        return 0xB52A5960;
+    }
+
+    private int getRowColor() {
+        return "Glass".equals(ClientSettings.THEME.getValue()) ? 0x704D6174 : 0xD91C2638;
+    }
+
+    private int getSliderBgColor() {
+        return "Glass".equals(ClientSettings.THEME.getValue()) ? 0x806B7D8E : 0xFF414B59;
+    }
+\n    public ClickGuiScreen() {
         panels.add(new Panel(selectedCategory, 124, 38));
     }
 
@@ -112,10 +149,10 @@ public class ClickGuiScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 
         this.drawDefaultBackground();
-        drawRect(0, 0, 112, this.height, 0xE90D121B);
-        drawRect(110, 0, 112, this.height, 0xFF303A49);
-        fontRendererObj.drawString("NESYX", 12, 12, 0xFFFFC45C);
-        fontRendererObj.drawString("CLIENT", 12, 23, 0xFFB8C1CF);
+        drawRect(0, 0, 112, this.height, 0xD90D121B);
+        drawRect(110, 0, 112, this.height, getAccentColor());
+        fontRendererObj.drawString("NESYX", 12, 12, getAccentColor());
+        fontRendererObj.drawString("GLASS EDITION", 12, 23, 0xFFB8C1CF);
         for (int i = 0; i < SIDEBAR_ITEMS.length; i++) {
             int sy = 42 + i * 21;
             boolean active = (i == 0 && selectedCategory == null && !favoritesOnly)
@@ -126,9 +163,10 @@ public class ClickGuiScreen extends GuiScreen {
                     || (i == 5 && selectedCategory == Category.Render)
                     || (i == 6 && selectedCategory != null && "HUD".equals(selectedCategory.name()))
                     || (i == 7 && selectedCategory == Category.World)
-                    || (i == 8 && selectedCategory == Category.Misc);
+                    || (i == 8 && selectedCategory == Category.Misc)
+                    || (i == 9 && selectedCategory == Category.Client);
             if (active) drawRect(6, sy - 3, 105, sy + 16, 0xFF263448);
-            fontRendererObj.drawString(SIDEBAR_ITEMS[i], 13, sy, active ? ACCENT_COLOR : (i == 1 ? PURPLE_ACCENT : 0xFFD1D7E0));
+            fontRendererObj.drawString(SIDEBAR_ITEMS[i], 13, sy, active ? getAccentColor() : (i == 1 ? PURPLE_ACCENT : 0xFFD1D7E0));
         }
         drawRect(this.width - 78, 8, this.width - 8, 27, 0xFFB88A3B);
         drawRect(this.width - 77, 9, this.width - 9, 26, 0xF0121722);
@@ -176,7 +214,7 @@ public class ClickGuiScreen extends GuiScreen {
         if (mouseButton == 0 && mouseX >= 0 && mouseX <= 112 && mouseY >= 39 && mouseY <= 42 + SIDEBAR_ITEMS.length * 21) {
             int item = (mouseY - 39) / 21;
             if (item >= 0 && item < SIDEBAR_ITEMS.length) {
-                if (item == 9) {
+                if (item == 10) {
                     searchFocused = false;
                     mc.displayGuiScreen(new HudEditorScreen());
                     return;
@@ -184,7 +222,7 @@ public class ClickGuiScreen extends GuiScreen {
                 favoritesOnly = item == 1;
                 selectedCategory = item <= 1 ? null : item == 2 ? Category.Combat : item == 3 ? Category.Movement
                         : item == 4 ? Category.Player : item == 5 ? Category.Render
-                        : item == 6 ? Category.HUD : item == 7 ? Category.World : Category.Misc;
+                        : item == 6 ? Category.HUD : item == 7 ? Category.World : item == 8 ? Category.Misc : Category.Client;
                 panels.get(0).category = selectedCategory;
                 panels.get(0).scrollOffset = 0;
             }
@@ -331,10 +369,10 @@ for (Panel panel : panels) {
             if (open) {
                 drawOutline(x, y, x + width, y + getTotalHeight(), PANEL_OUTLINE);
             } else {
-                drawOutline(x, y, x + width, y + height, PANEL_OUTLINE);
+                drawOutline(x, y, x + width, y + height, getOutlineColor());
             }
 
-            drawRect(x, y, x + width, y + height, PANEL_BG);
+            drawRect(x, y, x + width, y + height, getPanelColor());
 
             fontRendererObj.drawString(category == null ? (favoritesOnly ? "FAVORITES" : "HOME") : category.name(), x + 4, y + 4, TEXT_COLOR);
 
@@ -346,25 +384,30 @@ for (Panel panel : panels) {
                 for (Module module : getVisibleModules(category)) {
                     int rowY = y + offset;
                     if (rowY + 14 >= y + height && rowY + 14 <= visibleBottom) {
-                        drawRect(x, rowY, x + width, rowY + 14, module.isEnabled() ? MODULE_ENABLED : MODULE_DISABLED);
-                        drawRect(x + width - 31, rowY + 2, x + width - 17, rowY + 12, module.isFavorite() ? 0xFF493B68 : 0xFF263448);
+                        drawRect(x, rowY, x + width, rowY + 14, module.isEnabled() ? getEnabledColor() : getRowColor());
+                        if ("Cards".equals(ClientSettings.LAYOUT.getValue())) drawRect(x + 2, rowY + 1, x + width - 2, rowY + 13, module.isEnabled() ? getEnabledColor() : getRowColor());
+                        drawRect(x + width - 31, rowY + 2, x + width - 17, rowY + 12, module.isFavorite() ? 0xFF493B68 : getRowColor());
                         fontRendererObj.drawString(module.isFavorite() ? "★" : "☆", x + width - 29, rowY + 3, module.isFavorite() ? PINK_ACCENT : 0xFF9AA8BD);
-                        drawRect(x + width - 14, rowY + 2, x + width - 3, rowY + 12, 0xFF33445D);
+                        drawRect(x + width - 14, rowY + 2, x + width - 3, rowY + 12, getRowColor());
                         String symbol = module.open ? "-" : "+";
                         fontRendererObj.drawString(symbol, x + width - 11, rowY + 3, ACCENT_COLOR);
                         fontRendererObj.drawString(module.getName(), x + 5, rowY + 4, TEXT_COLOR);
-                        if (module.isEnabled()) drawRect(x, rowY, x + 2, rowY + 14, ACCENT_COLOR);
+                        if (module.isEnabled()) {
+                            if ("Lines".equals(ClientSettings.LAYOUT.getValue())) drawRect(x, rowY + 13, x + width, rowY + 14, getAccentColor());
+                            else if ("Cards".equals(ClientSettings.LAYOUT.getValue())) drawOutline(x + 1, rowY + 1, x + width - 1, rowY + 13, getAccentColor());
+                            else drawRect(x, rowY, x + 2, rowY + 14, getAccentColor());
+                        }
                     }
                     offset += 14;
 
                     if (module.open) {
                         int bindY = y + offset;
                         if (bindY + 14 >= y + height && bindY + 14 <= visibleBottom) {
-                            drawRect(x, bindY, x + width, bindY + 14, 0xD51B2634);
+                            drawRect(x, bindY, x + width, bindY + 14, getRowColor());
                             String bindText = listeningForKeybind == module ? "Press a key..." :
                                 "Keybind: " + (module.getKeybind() == 0 ? "None" : Keyboard.getKeyName(module.getKeybind()));
                             fontRendererObj.drawString(fontRendererObj.trimStringToWidth(bindText, width - 8), x + 4, bindY + 4,
-                                listeningForKeybind == module ? ACCENT_COLOR : 0xFFD7DCE5);
+                                listeningForKeybind == module ? getAccentColor() : 0xFFD7DCE5);
                         }
                         offset += 14;
                     }
@@ -373,7 +416,7 @@ for (Panel panel : panels) {
                         for (Setting<?> setting : module.getSettings()) {
                             int settingY = y + offset;
                             if (settingY + 14 >= y + height && settingY + 14 <= visibleBottom) {
-                                drawRect(x, settingY, x + width, settingY + 14, MODULE_DISABLED);
+                                drawRect(x, settingY, x + width, settingY + 14, getRowColor());
                                 drawSetting(setting, x, settingY);
                             }
                             offset += 14;
@@ -389,7 +432,7 @@ for (Panel panel : panels) {
                 String label = bs.getName();
                 fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 48), x + 7, y + 4, 0xFFDCE5F4);
                 drawRect(x + width - 39, y + 3, x + width - 8, y + 11, bs.getValue() ? 0xFF247D70 : 0xFF465268);
-                fontRendererObj.drawString(bs.getValue() ? "ON" : "OFF", x + width - 33, y + 4, bs.getValue() ? 0xFF9CFFF0 : 0xFFCBD3E0);
+                fontRendererObj.drawString(bs.getValue() ? "ON" : "OFF", x + width - 33, y + 4, bs.getValue() ? getAccentColor() : 0xFFCBD3E0);
                 return;
             }
 
@@ -408,10 +451,10 @@ for (Panel panel : panels) {
                 int barY = y + 12;
                 int barW = width - 8;
                 int barH = 2;
-                drawRect(barX, barY, barX + barW, barY + barH, SLIDER_BG);
+                drawRect(barX, barY, barX + barW, barY + barH, getSliderBgColor());
                 double percent = (number.getValue() - number.getMin()) / (number.getMax() - number.getMin());
                 int fillW = (int)(percent * barW);
-                drawRect(barX, barY, barX + fillW, barY + barH, SLIDER_FILL);
+                drawRect(barX, barY, barX + fillW, barY + barH, getAccentColor());
                 int knobX = barX + fillW;
                 drawRect(knobX - 1, barY, knobX + 1, barY + barH, SLIDER_KNOB);
             }
