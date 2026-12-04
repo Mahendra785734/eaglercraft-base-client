@@ -1,4 +1,4 @@
-name: Build KYZXX Offline Client
+name: Build NESYX Animated Offline Client
 
 on:
   push:
