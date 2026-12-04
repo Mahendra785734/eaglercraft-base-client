@@ -9,10 +9,12 @@ public class Manager {
 
     public void init() {
         modules.add(new ClickGui());
+        modules.add(new ClientSettings());
         modules.add(new KeySounds());
         modules.add(new Keystrokes());
         modules.add(new AutoCrystal());
         modules.add(new KillAura());
+        modules.add(new TpAura());
         modules.add(new TriggerBot());
         modules.add(new ChestESP());
         modules.add(new PlayerESP());
