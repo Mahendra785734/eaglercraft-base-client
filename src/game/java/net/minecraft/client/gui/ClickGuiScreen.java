@@ -91,7 +91,8 @@ public class ClickGuiScreen extends GuiScreen {
     private int getSliderBgColor() {
         return "Glass".equals(ClientSettings.THEME.getValue()) ? 0x806B7D8E : 0xFF414B59;
     }
-\n    public ClickGuiScreen() {
+
+    public ClickGuiScreen() {
         panels.add(new Panel(selectedCategory, 124, 38));
     }
 
