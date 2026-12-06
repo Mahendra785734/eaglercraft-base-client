@@ -94,9 +94,30 @@ public class ClickGuiScreen extends GuiScreen {
         return Math.max(108, available);
     }
 
+    private int getClientColor() {
+        String theme = ClientSettings.THEME.getValue();
+        double t = System.currentTimeMillis() / 850.0D;
+        if ("Red".equals(theme)) return 0xFFFF5364;
+        if ("Green".equals(theme)) return 0xFF55E39A;
+        if ("Blue".equals(theme)) return 0xFF55B8FF;
+        if ("Purple".equals(theme)) return 0xFFB68CFF;
+        if ("Rainbow".equals(theme)) {
+            int r = (int)(128 + 127 * Math.sin(t));
+            int g = (int)(128 + 127 * Math.sin(t + 2.094));
+            int b = (int)(128 + 127 * Math.sin(t + 4.188));
+            return 0xFF000000 | (r << 16) | (g << 8) | b;
+        }
+        return getAccentColor();
+    }
+
     private int getAccentColor() {
         if ("Vanilla".equals(getGuiStyle())) return 0xFFE8E8E8;
         String theme = ClientSettings.THEME.getValue();
+        if ("Red".equals(theme)) return getClientColor();
+        if ("Green".equals(theme)) return getClientColor();
+        if ("Blue".equals(theme)) return getClientColor();
+        if ("Purple".equals(theme)) return getClientColor();
+        if ("Rainbow".equals(theme)) return getClientColor();
         if ("Black".equals(theme)) return 0xFFF4F4F4;
         if ("White".equals(theme)) return 0xFF252A31;
         double phase = System.currentTimeMillis() / 900.0D;
@@ -226,7 +247,7 @@ public class ClickGuiScreen extends GuiScreen {
             int barColor = "White".equals(ClientSettings.THEME.getValue()) ? 0xFFE2E4E7 : 0xE90D121B;
             drawRect(0, 0, this.width, 63, barColor);
             drawRect(0, 62, this.width, 64, getAccentColor());
-            fontRendererObj.drawString("NESYX", 12, 10, getAccentColor());
+            fontRendererObj.drawString("NESYX", 12, 10, getClientColor());
             fontRendererObj.drawString("CLICKGUI", 58, 10, getMutedTextColor());
             String[] tabLabels = {"Home", "Fav", "Combat", "Move", "Player", "Render", "HUD", "World", "Misc", "Client", "Edit HUD"};
             int tabWidth = Math.max(40, (this.width - 24) / tabLabels.length);
@@ -254,7 +275,7 @@ public class ClickGuiScreen extends GuiScreen {
                 int glowY = (int)((System.currentTimeMillis() / 9L) % (this.height + 48)) - 48;
                 drawRect(6, glowY, 105, glowY + 18, 0x20FFFFFF);
             }
-            fontRendererObj.drawString("NESYX", 12, 12, getAccentColor());
+            fontRendererObj.drawString("NESYX", 12, 12, getClientColor());
             fontRendererObj.drawString("GLASS EDITION", 12, 23, getMutedTextColor());
             for (int i = 0; i < SIDEBAR_ITEMS.length; i++) {
                 int sy = 42 + i * 21;
@@ -474,6 +495,10 @@ for (Panel panel : panels) {
         private int sliderX = 0;
         private int sliderWidth = 0;
         private int scrollOffset = 0;
+        private String hoveredAnimationKey = "";
+        private float hoverAmount = 0.0F;
+        private long lastClickTime = 0L;
+        private int lastClickY = -1;
         private String lastGuiStyle = getGuiStyle();
         public Panel(Category category, int x, int y) {
             this.category = category;
@@ -521,6 +546,24 @@ for (Panel panel : panels) {
 
         public void draw(int mouseX, int mouseY) {
             clampScrollOffset();
+            long now = System.currentTimeMillis();
+            String nextHoveredKey = "";
+            int hoverScanOffset = height - scrollOffset;
+            for (Module candidate : getVisibleModules(category)) {
+                if (isHover(mouseX, mouseY, x, y + hoverScanOffset, width, 14)) {
+                    nextHoveredKey = candidate.getName();
+                    break;
+                }
+                hoverScanOffset += 14;
+                if (candidate.open) {
+                    hoverScanOffset += 14;
+                    if (hasSettings(candidate)) hoverScanOffset += candidate.getSettings().size() * 14;
+                }
+            }
+            if (!nextHoveredKey.equals(hoveredAnimationKey)) hoveredAnimationKey = nextHoveredKey;
+            float hoverTarget = hoveredAnimationKey.isEmpty() ? 0.0F : 1.0F;
+            hoverAmount += (hoverTarget - hoverAmount) * 0.28F;
+            if (Math.abs(hoverTarget - hoverAmount) < 0.015F) hoverAmount = hoverTarget;
             this.width = Math.max(108, ClickGuiScreen.this.width - 138);
 
             if (!Mouse.isButtonDown(0)) {
@@ -556,6 +599,17 @@ for (Panel panel : panels) {
                     int rowY = y + offset;
                     if (rowY + 14 >= y + height && rowY + 14 <= visibleBottom) {
                         drawRect(x, rowY, x + width, rowY + 14, module.isEnabled() ? getEnabledColor() : getRowColor());
+                        if (module.getName().equals(hoveredAnimationKey) && hoverAmount > 0.01F) {
+                            int alpha = Math.min(105, (int)(hoverAmount * 105.0F));
+                            drawRect(x, rowY, x + width, rowY + 14, (alpha << 24) | (getAccentColor() & 0x00FFFFFF));
+                            int slide = (int)((1.0F - hoverAmount) * 8.0F);
+                            drawRect(x + slide, rowY + 1, x + slide + 2, rowY + 13, getAccentColor());
+                        }
+                        if (now - lastClickTime < 260L && lastClickY == rowY) {
+                            int alpha = (int)(150.0F * (1.0F - (now - lastClickTime) / 260.0F));
+                            drawOutline(x + 1, rowY + 1, x + width - 1, rowY + 13,
+                                    (Math.max(0, alpha) << 24) | (getAccentColor() & 0x00FFFFFF));
+                        }
                         if ("Cards".equals(ClientSettings.LAYOUT.getValue())) drawRect(x + 2, rowY + 1, x + width - 2, rowY + 13, module.isEnabled() ? getEnabledColor() : getRowColor());
                         drawRect(x + width - 31, rowY + 2, x + width - 17, rowY + 12, module.isFavorite() ? 0xFF493B68 : getRowColor());
                         fontRendererObj.drawString(module.isFavorite() ? "★" : "☆", x + width - 29, rowY + 3, module.isFavorite() ? PINK_ACCENT : 0xFF9AA8BD);
@@ -682,14 +736,16 @@ for (Panel panel : panels) {
                     if (isHover(mouseX, mouseY, x, y + offset, width, 14)) {
 
                         if (mouseButton == 0 && mouseX >= x + width - 33 && mouseX <= x + width - 15) {
+                            lastClickTime = System.currentTimeMillis(); lastClickY = y + offset;
                             module.setFavorite(!module.isFavorite());
                             return;
                         }
                         if (mouseButton == 0 && mouseX >= x + width - 14) {
+                            lastClickTime = System.currentTimeMillis(); lastClickY = y + offset;
                             module.open = !module.open;
                             return;
                         }
-                        if (mouseButton == 0) module.toggle();
+                        if (mouseButton == 0) { lastClickTime = System.currentTimeMillis(); lastClickY = y + offset; module.toggle(); }
 
                         return;
                     }
@@ -710,10 +766,12 @@ for (Panel panel : panels) {
                             if (isHover(mouseX, mouseY, x, y + offset, width, 14)) {
 
                                 if (setting instanceof BooleanSetting && mouseButton == 0) {
+                                    lastClickTime = System.currentTimeMillis(); lastClickY = y + offset;
                                     ((BooleanSetting) setting).toggle();
                                 }
 
                                 if (setting instanceof ModeSetting && mouseButton == 0) {
+                                    lastClickTime = System.currentTimeMillis(); lastClickY = y + offset;
                                     ((ModeSetting) setting).cycle();
                                 }
 
