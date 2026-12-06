@@ -7,7 +7,7 @@ import com.isacofff.clientbase.settings.Setting;
 /** Global appearance options used by the Nesyx ClickGUI. */
 public class ClientSettings extends Module {
     public static final Setting.ModeSetting THEME =
-            new Setting.ModeSetting("Color Theme", "Glass", "Glass", "Midnight", "Ocean", "Sunset", "Black", "White");
+            new Setting.ModeSetting("Color Theme", "Glass", "Glass", "Midnight", "Ocean", "Sunset", "Black", "White", "Red", "Green", "Blue", "Purple", "Rainbow");
     public static final Setting.ModeSetting GUI_STYLE =
             new Setting.ModeSetting("GUI Style", "ClickGUI", "ClickGUI", "Vanilla", "Search", "Split", "Tabs", "List");
     public static final Setting.ModeSetting LAYOUT =
