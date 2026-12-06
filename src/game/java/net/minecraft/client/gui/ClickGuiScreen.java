@@ -280,11 +280,11 @@ public class ClickGuiScreen extends GuiScreen {
         int desiredSearchWidth = "Search".equals(getGuiStyle()) ? 390 : 260;
         int searchWidth = Math.min(desiredSearchWidth, this.width - searchBaseX - 28);
         int searchX = searchBaseX + Math.max(0, (this.width - searchBaseX - searchWidth) / 2);
-        drawRect(searchX - 1, 8, searchX + searchWidth + 1, 27, 0xFFB88A3B);
-        drawRect(searchX, 9, searchX + searchWidth, 26, 0xF0121722);
+        drawRect(searchX - 1, 8, searchX + searchWidth + 1, 27, getOutlineColor());
+        drawRect(searchX, 9, searchX + searchWidth, 26, "White".equals(ClientSettings.THEME.getValue()) ? 0xFFF8F9FA : 0xF0121722);
         String searchLabel = searchText.isEmpty() ? "Search modules..." : searchText;
         fontRendererObj.drawString((searchFocused ? "> " : "") + searchLabel + (searchFocused ? "_" : ""), searchX + 7, 14,
-                searchText.isEmpty() ? 0xFF8E9AAA : 0xFFFFC45C);
+                searchText.isEmpty() ? getMutedTextColor() : getAccentColor());
 
         for (Panel panel : panels) {
             panel.draw(mouseX, mouseY);
@@ -474,12 +474,16 @@ for (Panel panel : panels) {
         private int sliderX = 0;
         private int sliderWidth = 0;
         private int scrollOffset = 0;
+        private String lastGuiStyle = getGuiStyle();
         public Panel(Category category, int x, int y) {
             this.category = category;
             this.x = x;
             this.y = y;
-            this.x = getPanelX();
-            this.y = getPanelY();
+            if (!lastGuiStyle.equals(getGuiStyle())) {
+                this.x = getPanelX();
+                this.y = getPanelY();
+                lastGuiStyle = getGuiStyle();
+            }
             this.width = getPanelWidth();
         }
 
@@ -529,7 +533,7 @@ for (Panel panel : panels) {
             }
 
             if (open) {
-                drawOutline(x, y, x + width, y + getTotalHeight(), PANEL_OUTLINE);
+                drawOutline(x, y, x + width, y + getTotalHeight(), getOutlineColor());
             } else {
                 drawOutline(x, y, x + width, y + height, getOutlineColor());
             }
@@ -597,14 +601,14 @@ for (Panel panel : panels) {
 
             if (s instanceof BooleanSetting bs) {
                 String label = bs.getName();
-                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 48), x + 7, y + 4, 0xFFDCE5F4);
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 48), x + 7, y + 4, getPrimaryTextColor());
                 drawRect(x + width - 39, y + 3, x + width - 8, y + 11, bs.getValue() ? 0xFF247D70 : 0xFF465268);
-                fontRendererObj.drawString(bs.getValue() ? "ON" : "OFF", x + width - 33, y + 4, bs.getValue() ? getAccentColor() : 0xFFCBD3E0);
+                fontRendererObj.drawString(bs.getValue() ? "ON" : "OFF", x + width - 33, y + 4, bs.getValue() ? getAccentColor() : getMutedTextColor());
                 return;
             }
 
             if (s instanceof ModeSetting ms) {
-                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(ms.getName(), width / 2), x + 7, y + 4, 0xFFDCE5F4);
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(ms.getName(), width / 2), x + 7, y + 4, getPrimaryTextColor());
                 String value = "‹ " + ms.getValue() + " ›";
                 fontRendererObj.drawString(fontRendererObj.trimStringToWidth(value, width / 2 - 10), x + width - fontRendererObj.getStringWidth(value) - 7, y + 4, PURPLE_ACCENT);
                 return;
@@ -613,7 +617,7 @@ for (Panel panel : panels) {
             if (s instanceof NumberSetting number) {
                 drawRect(x, y, x + width, y + 14, MODULE_DISABLED);
                 String label = number.getName() + "  " + number.getValue();
-                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 14), x + 7, y + 3, 0xFFDCE5F4);
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(label, width - 14), x + 7, y + 3, getPrimaryTextColor());
                 int barX = x + 4;
                 int barY = y + 12;
                 int barW = width - 8;
