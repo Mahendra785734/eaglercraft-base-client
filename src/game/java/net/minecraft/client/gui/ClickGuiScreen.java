@@ -97,12 +97,13 @@ public class ClickGuiScreen extends GuiScreen {
 
     private int getClientColor() {
         String theme = ClientSettings.THEME.getValue();
-        double t = System.currentTimeMillis() / 850.0D;
+        double t = System.currentTimeMillis() / (double)Math.max(5, ClientSettings.CHROMA_SPEED.getValue().intValue() * 17);
         if ("Red".equals(theme)) return 0xFFFF5364;
         if ("Green".equals(theme)) return 0xFF55E39A;
         if ("Blue".equals(theme)) return 0xFF55B8FF;
         if ("Purple".equals(theme)) return 0xFFB68CFF;
-        if ("Rainbow".equals(theme)) {
+        if ("Custom".equals(theme)) return 0xFF000000 | (ClientSettings.CUSTOM_RED.getValue().intValue() << 16) | (ClientSettings.CUSTOM_GREEN.getValue().intValue() << 8) | ClientSettings.CUSTOM_BLUE.getValue().intValue();
+        if ("Rainbow".equals(theme) || "Chroma".equals(theme)) {
             int r = (int)(128 + 127 * Math.sin(t));
             int g = (int)(128 + 127 * Math.sin(t + 2.094));
             int b = (int)(128 + 127 * Math.sin(t + 4.188));
@@ -119,8 +120,8 @@ public class ClickGuiScreen extends GuiScreen {
         if ("Blue".equals(theme)) return getClientColor();
         if ("Purple".equals(theme)) return getClientColor();
         if ("Rainbow".equals(theme)) return getClientColor();
-        if ("Black".equals(theme)) return 0xFFF4F4F4;
-        if ("White".equals(theme)) return 0xFF252A31;
+        if ("Black".equals(theme) || "Transparent Black".equals(theme)) return 0xFFF4F4F4;
+        if ("White".equals(theme) || "Transparent White".equals(theme)) return 0xFF252A31;
         double phase = System.currentTimeMillis() / 900.0D;
         int pulse = (int)(Math.sin(phase) * 18.0D);
         if ("Ocean".equals(theme)) return 0xFF000000 | (Math.min(255, 60 + pulse) << 16) | (Math.min(255, 190 + pulse) << 8) | Math.min(255, 232 + pulse / 2);
@@ -154,18 +155,25 @@ public class ClickGuiScreen extends GuiScreen {
 
     private int getPanelColor() {
         if ("Vanilla".equals(getGuiStyle())) return 0xFF3B3B3B;
-        if ("Black".equals(ClientSettings.THEME.getValue())) return 0xF20B0B0D;
-        if ("White".equals(ClientSettings.THEME.getValue())) return 0xF2F1F2F4;
-        if ("Glass".equals(ClientSettings.THEME.getValue())) return 0xA91B2635;
+        if ("Black".equals(ClientSettings.THEME.getValue()) || "Transparent Black".equals(ClientSettings.THEME.getValue())) return withOpacity(0x000000, 0.90D);
+        if ("White".equals(ClientSettings.THEME.getValue()) || "Transparent White".equals(ClientSettings.THEME.getValue())) return withOpacity(0xFFFFFF, 0.90D);
+        if ("Glass".equals(ClientSettings.THEME.getValue())) return withOpacity(0x1B2635, 0.66D);
+        if ("Custom".equals(ClientSettings.THEME.getValue()) || "Chroma".equals(ClientSettings.THEME.getValue())) return withOpacity(getClientColor() & 0x00FFFFFF, 0.22D);
         if ("Ocean".equals(ClientSettings.THEME.getValue())) return 0xE6102635;
         if ("Sunset".equals(ClientSettings.THEME.getValue())) return 0xE9281C2B;
-        return 0xE6121722;
+        return withOpacity(0x121722, 0.88D);
+    }
+
+    private int withOpacity(int rgb, double base) {
+        double setting = ClientSettings.PANEL_OPACITY.getValue() / 100.0D;
+        int alpha = (int)(255.0D * Math.max(0.05D, Math.min(1.0D, base * setting)));
+        return (alpha << 24) | (rgb & 0x00FFFFFF);
     }
 
     private int getEnabledColor() {
         if ("Vanilla".equals(getGuiStyle())) return 0xFF686868;
-        if ("Black".equals(ClientSettings.THEME.getValue())) return 0xFF343434;
-        if ("White".equals(ClientSettings.THEME.getValue())) return 0xFFD1D4D8;
+        if ("Black".equals(ClientSettings.THEME.getValue()) || "Transparent Black".equals(ClientSettings.THEME.getValue())) return 0xFF343434;
+        if ("White".equals(ClientSettings.THEME.getValue()) || "Transparent White".equals(ClientSettings.THEME.getValue())) return 0xFFD1D4D8;
         if ("Ocean".equals(ClientSettings.THEME.getValue())) return 0xC52A6577;
         if ("Sunset".equals(ClientSettings.THEME.getValue())) return 0xC56B3C55;
         if ("Midnight".equals(ClientSettings.THEME.getValue())) return 0xC5423B68;
@@ -174,9 +182,9 @@ public class ClickGuiScreen extends GuiScreen {
 
     private int getRowColor() {
         if ("Vanilla".equals(getGuiStyle())) return 0xFF505050;
-        if ("Black".equals(ClientSettings.THEME.getValue())) return 0xFF19191C;
-        if ("White".equals(ClientSettings.THEME.getValue())) return 0xFFE4E6E9;
-        return "Glass".equals(ClientSettings.THEME.getValue()) ? 0x704D6174 : 0xD91C2638;
+        if ("Black".equals(ClientSettings.THEME.getValue()) || "Transparent Black".equals(ClientSettings.THEME.getValue())) return 0xFF19191C;
+        if ("White".equals(ClientSettings.THEME.getValue()) || "Transparent White".equals(ClientSettings.THEME.getValue())) return 0xFFE4E6E9;
+        return "Glass".equals(ClientSettings.THEME.getValue()) ? 0x704D6174 : ("Custom".equals(ClientSettings.THEME.getValue()) || "Chroma".equals(ClientSettings.THEME.getValue())) ? withOpacity(getClientColor() & 0x00FFFFFF, 0.20D) : 0xD91C2638;
     }
 
     private int getSliderBgColor() {
