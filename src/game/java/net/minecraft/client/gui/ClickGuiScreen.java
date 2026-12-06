@@ -61,7 +61,7 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     private boolean usesTopTabs() {
-        return "Tabs".equals(getGuiStyle()) || "Vanilla".equals(getGuiStyle());
+        return "Tabs".equals(getGuiStyle()) || "Vanilla".equals(getGuiStyle()) || "List".equals(getGuiStyle());
     }
 
     private boolean isSplitStyle() {
@@ -89,10 +89,13 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     private int getPanelWidth() {
-        return Math.max(108, ClickGuiScreen.this.width - getPanelX() - 14);
+        int available = ClickGuiScreen.this.width - getPanelX() - 14;
+        if (isSplitStyle()) available = (available - 12) / 2;
+        return Math.max(108, available);
     }
 
     private int getAccentColor() {
+        if ("Vanilla".equals(getGuiStyle())) return 0xFFE8E8E8;
         String theme = ClientSettings.THEME.getValue();
         if ("Black".equals(theme)) return 0xFFF4F4F4;
         if ("White".equals(theme)) return 0xFF252A31;
@@ -112,6 +115,7 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     private int getOutlineColor() {
+        if ("Vanilla".equals(getGuiStyle())) return 0xFFBDBDBD;
         if ("Black".equals(ClientSettings.THEME.getValue())) return 0xFFE7E7E7;
         if ("White".equals(ClientSettings.THEME.getValue())) return 0xFF343A42;
         if ("Glass".equals(ClientSettings.THEME.getValue())) {
@@ -127,6 +131,7 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     private int getPanelColor() {
+        if ("Vanilla".equals(getGuiStyle())) return 0xFF3B3B3B;
         if ("Black".equals(ClientSettings.THEME.getValue())) return 0xF20B0B0D;
         if ("White".equals(ClientSettings.THEME.getValue())) return 0xF2F1F2F4;
         if ("Glass".equals(ClientSettings.THEME.getValue())) return 0xA91B2635;
@@ -136,6 +141,7 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     private int getEnabledColor() {
+        if ("Vanilla".equals(getGuiStyle())) return 0xFF686868;
         if ("Black".equals(ClientSettings.THEME.getValue())) return 0xFF343434;
         if ("White".equals(ClientSettings.THEME.getValue())) return 0xFFD1D4D8;
         if ("Ocean".equals(ClientSettings.THEME.getValue())) return 0xC52A6577;
@@ -145,6 +151,7 @@ public class ClickGuiScreen extends GuiScreen {
     }
 
     private int getRowColor() {
+        if ("Vanilla".equals(getGuiStyle())) return 0xFF505050;
         if ("Black".equals(ClientSettings.THEME.getValue())) return 0xFF19191C;
         if ("White".equals(ClientSettings.THEME.getValue())) return 0xFFE4E6E9;
         return "Glass".equals(ClientSettings.THEME.getValue()) ? 0x704D6174 : 0xD91C2638;
@@ -214,35 +221,65 @@ public class ClickGuiScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
 
         this.drawDefaultBackground();
-        drawRect(0, 0, 112, this.height, 0xD90D121B);
-        drawRect(110, 0, 112, this.height, getAccentColor());
-        if ("Glass".equals(ClientSettings.THEME.getValue())) {
-            int glowY = (int)((System.currentTimeMillis() / 9L) % (this.height + 48)) - 48;
-            drawRect(6, glowY, 105, glowY + 18, 0x20FFFFFF);
-        }
-        fontRendererObj.drawString("NESYX", 12, 12, getAccentColor());
-        fontRendererObj.drawString("GLASS EDITION", 12, 23, 0xFFB8C1CF);
-        for (int i = 0; i < SIDEBAR_ITEMS.length; i++) {
-            int sy = 42 + i * 21;
-            boolean active = (i == 0 && selectedCategory == null && !favoritesOnly)
-                    || (i == 1 && favoritesOnly)
-                    || (i == 2 && selectedCategory == Category.Combat)
-                    || (i == 3 && selectedCategory == Category.Movement)
-                    || (i == 4 && selectedCategory == Category.Player)
-                    || (i == 5 && selectedCategory == Category.Render)
-                    || (i == 6 && selectedCategory != null && "HUD".equals(selectedCategory.name()))
-                    || (i == 7 && selectedCategory == Category.World)
-                    || (i == 8 && selectedCategory == Category.Misc)
-                    || (i == 9 && selectedCategory == Category.Client);
-            if (active) drawRect(6, sy - 3, 105, sy + 16, 0xFF263448);
-            fontRendererObj.drawString(SIDEBAR_ITEMS[i], 13, sy, active ? getAccentColor() : (i == 1 ? PURPLE_ACCENT : 0xFFD1D7E0));
+        boolean topTabs = usesTopTabs();
+        if (topTabs) {
+            int barColor = "White".equals(ClientSettings.THEME.getValue()) ? 0xFFE2E4E7 : 0xE90D121B;
+            drawRect(0, 0, this.width, 63, barColor);
+            drawRect(0, 62, this.width, 64, getAccentColor());
+            fontRendererObj.drawString("NESYX", 12, 10, getAccentColor());
+            fontRendererObj.drawString("CLICKGUI", 58, 10, getMutedTextColor());
+            String[] tabLabels = {"Home", "Fav", "Combat", "Move", "Player", "Render", "HUD", "World", "Misc", "Client", "Edit HUD"};
+            int tabWidth = Math.max(40, (this.width - 24) / tabLabels.length);
+            for (int i = 0; i < tabLabels.length; i++) {
+                int tx = 12 + i * tabWidth;
+                boolean active = (i == 0 && selectedCategory == null && !favoritesOnly)
+                        || (i == 1 && favoritesOnly)
+                        || (i == 2 && selectedCategory == Category.Combat)
+                        || (i == 3 && selectedCategory == Category.Movement)
+                        || (i == 4 && selectedCategory == Category.Player)
+                        || (i == 5 && selectedCategory == Category.Render)
+                        || (i == 6 && selectedCategory == Category.HUD)
+                        || (i == 7 && selectedCategory == Category.World)
+                        || (i == 8 && selectedCategory == Category.Misc)
+                        || (i == 9 && selectedCategory == Category.Client);
+                if (active) drawRect(tx - 3, 31, tx + tabWidth - 4, 57, "Vanilla".equals(getGuiStyle()) ? 0xFF666666 : 0xFF263448);
+                fontRendererObj.drawString(fontRendererObj.trimStringToWidth(tabLabels[i], tabWidth - 7), tx, 40,
+                        active ? getAccentColor() : getMutedTextColor());
+            }
+        } else {
+            int sideColor = "White".equals(ClientSettings.THEME.getValue()) ? 0xFFF0F1F3 : 0xD90D121B;
+            drawRect(0, 0, 112, this.height, sideColor);
+            drawRect(110, 0, 112, this.height, getAccentColor());
+            if ("Glass".equals(ClientSettings.THEME.getValue())) {
+                int glowY = (int)((System.currentTimeMillis() / 9L) % (this.height + 48)) - 48;
+                drawRect(6, glowY, 105, glowY + 18, 0x20FFFFFF);
+            }
+            fontRendererObj.drawString("NESYX", 12, 12, getAccentColor());
+            fontRendererObj.drawString("GLASS EDITION", 12, 23, getMutedTextColor());
+            for (int i = 0; i < SIDEBAR_ITEMS.length; i++) {
+                int sy = 42 + i * 21;
+                boolean active = (i == 0 && selectedCategory == null && !favoritesOnly)
+                        || (i == 1 && favoritesOnly)
+                        || (i == 2 && selectedCategory == Category.Combat)
+                        || (i == 3 && selectedCategory == Category.Movement)
+                        || (i == 4 && selectedCategory == Category.Player)
+                        || (i == 5 && selectedCategory == Category.Render)
+                        || (i == 6 && selectedCategory == Category.HUD)
+                        || (i == 7 && selectedCategory == Category.World)
+                        || (i == 8 && selectedCategory == Category.Misc)
+                        || (i == 9 && selectedCategory == Category.Client);
+                if (active) drawRect(6, sy - 3, 105, sy + 16, "White".equals(ClientSettings.THEME.getValue()) ? 0xFFD4D7DC : 0xFF263448);
+                fontRendererObj.drawString(SIDEBAR_ITEMS[i], 13, sy, active ? getAccentColor() : (i == 1 ? PURPLE_ACCENT : getMutedTextColor()));
+            }
         }
         drawRect(this.width - 78, 8, this.width - 8, 27, 0xFFB88A3B);
         drawRect(this.width - 77, 9, this.width - 9, 26, 0xF0121722);
         fontRendererObj.drawString("COSMETICS", this.width - 72, 14, 0xFFFFC45C);
 
-        int searchWidth = Math.min(260, this.width - 142);
-        int searchX = 124 + Math.max(0, (this.width - 124 - searchWidth) / 2);
+        int searchBaseX = topTabs ? 14 : 124;
+        int desiredSearchWidth = "Search".equals(getGuiStyle()) ? 390 : 260;
+        int searchWidth = Math.min(desiredSearchWidth, this.width - searchBaseX - 28);
+        int searchX = searchBaseX + Math.max(0, (this.width - searchBaseX - searchWidth) / 2);
         drawRect(searchX - 1, 8, searchX + searchWidth + 1, 27, 0xFFB88A3B);
         drawRect(searchX, 9, searchX + searchWidth, 26, 0xF0121722);
         String searchLabel = searchText.isEmpty() ? "Search modules..." : searchText;
@@ -252,6 +289,7 @@ public class ClickGuiScreen extends GuiScreen {
         for (Panel panel : panels) {
             panel.draw(mouseX, mouseY);
         }
+        if (isSplitStyle()) drawSplitOverview();
 
         super.drawScreen(mouseX, mouseY, partialTicks);
 
@@ -275,12 +313,63 @@ public class ClickGuiScreen extends GuiScreen {
         }
     }
 
+    private void drawSplitOverview() {
+        if (panels.isEmpty()) return;
+        Panel panel = panels.get(0);
+        int x = panel.x + panel.width + 12;
+        int y = panel.y;
+        int w = Math.max(108, this.width - x - 14);
+        int h = Math.min(this.height - y - 8, 220);
+        drawRect(x, y, x + w, y + h, getPanelColor());
+        drawOutline(x, y, x + w, y + h, getOutlineColor());
+        fontRendererObj.drawString("CATEGORY OVERVIEW", x + 8, y + 8, getPrimaryTextColor());
+        String categoryName = selectedCategory == null ? (favoritesOnly ? "Favorites" : "All modules") : selectedCategory.name();
+        fontRendererObj.drawString("View: " + categoryName, x + 8, y + 28, getMutedTextColor());
+        ArrayList<Module> visible = getVisibleModules(selectedCategory);
+        int enabled = 0;
+        int favorite = 0;
+        for (Module module : visible) {
+            if (module.isEnabled()) enabled++;
+            if (module.isFavorite()) favorite++;
+        }
+        fontRendererObj.drawString("Modules: " + visible.size(), x + 8, y + 50, getPrimaryTextColor());
+        fontRendererObj.drawString("Enabled: " + enabled, x + 8, y + 68, getMutedTextColor());
+        fontRendererObj.drawString("Favorites: " + favorite, x + 8, y + 86, getMutedTextColor());
+        drawRect(x + 8, y + 108, x + w - 8, y + 109, getOutlineColor());
+        fontRendererObj.drawString("Click a module row to toggle it.", x + 8, y + 122, getMutedTextColor());
+        fontRendererObj.drawString("Use the + icon for settings.", x + 8, y + 140, getMutedTextColor());
+        fontRendererObj.drawString("Right-click panel title to collapse.", x + 8, y + 158, getMutedTextColor());
+    }
+
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
 
-        int searchWidth = Math.min(260, this.width - 142);
-        int searchX = 124 + Math.max(0, (this.width - 124 - searchWidth) / 2);
-        if (mouseButton == 0 && mouseX >= 0 && mouseX <= 112 && mouseY >= 39 && mouseY <= 42 + SIDEBAR_ITEMS.length * 21) {
+        boolean topTabs = usesTopTabs();
+        int searchBaseX = topTabs ? 14 : 124;
+        int desiredSearchWidth = "Search".equals(getGuiStyle()) ? 390 : 260;
+        int searchWidth = Math.min(desiredSearchWidth, this.width - searchBaseX - 28);
+        int searchX = searchBaseX + Math.max(0, (this.width - searchBaseX - searchWidth) / 2);
+        if (mouseButton == 0 && topTabs && mouseY >= 31 && mouseY <= 59) {
+            int tabWidth = Math.max(40, (this.width - 24) / SIDEBAR_ITEMS.length);
+            int item = (mouseX - 12) / tabWidth;
+            if (item >= 0 && item < SIDEBAR_ITEMS.length) {
+                if (item == 10) {
+                    searchFocused = false;
+                    mc.displayGuiScreen(new HudEditorScreen());
+                    return;
+                }
+                favoritesOnly = item == 1;
+                selectedCategory = item <= 1 ? null : item == 2 ? Category.Combat : item == 3 ? Category.Movement
+                        : item == 4 ? Category.Player : item == 5 ? Category.Render
+                        : item == 6 ? Category.HUD : item == 7 ? Category.World : item == 8 ? Category.Misc : Category.Client;
+                panels.get(0).category = selectedCategory;
+                panels.get(0).x = getPanelX();
+                panels.get(0).y = getPanelY();
+                panels.get(0).scrollOffset = 0;
+            }
+            return;
+        }
+        if (mouseButton == 0 && !topTabs && mouseX >= 0 && mouseX <= 112 && mouseY >= 39 && mouseY <= 42 + SIDEBAR_ITEMS.length * 21) {
             int item = (mouseY - 39) / 21;
             if (item >= 0 && item < SIDEBAR_ITEMS.length) {
                 if (item == 10) {
@@ -293,6 +382,8 @@ public class ClickGuiScreen extends GuiScreen {
                         : item == 4 ? Category.Player : item == 5 ? Category.Render
                         : item == 6 ? Category.HUD : item == 7 ? Category.World : item == 8 ? Category.Misc : Category.Client;
                 panels.get(0).category = selectedCategory;
+                panels.get(0).x = getPanelX();
+                panels.get(0).y = getPanelY();
                 panels.get(0).scrollOffset = 0;
             }
             return;
@@ -362,7 +453,7 @@ for (Panel panel : panels) {
         int boxY = mouseY + 8;
 
         drawRect(boxX, boxY, boxX + textWidth + padding * 2, boxY + 12 + padding, 0x90000000);
-        fontRendererObj.drawString(text, boxX + padding, boxY + padding, TEXT_COLOR);
+        fontRendererObj.drawString(text, boxX + padding, boxY + padding, getPrimaryTextColor());
     }
 
     private void drawOutline(int x1, int y1, int x2, int y2, int color) {
@@ -387,7 +478,9 @@ for (Panel panel : panels) {
             this.category = category;
             this.x = x;
             this.y = y;
-            this.width = Math.max(108, ClickGuiScreen.this.width - 138);
+            this.x = getPanelX();
+            this.y = getPanelY();
+            this.width = getPanelWidth();
         }
 
         private boolean hasSettings(Module module) {
@@ -448,7 +541,7 @@ for (Panel panel : panels) {
                 drawRect(x + 1, y + height - 2, x + width - 1, y + height - 1, getOutlineColor());
             }
 
-            fontRendererObj.drawString(category == null ? (favoritesOnly ? "FAVORITES" : "HOME") : category.name(), x + 4, y + 4, TEXT_COLOR);
+            fontRendererObj.drawString(category == null ? (favoritesOnly ? "FAVORITES" : "HOME") : category.name(), x + 4, y + 4, getPrimaryTextColor());
 
             if (open) {
 
@@ -465,7 +558,7 @@ for (Panel panel : panels) {
                         drawRect(x + width - 14, rowY + 2, x + width - 3, rowY + 12, getRowColor());
                         String symbol = module.open ? "-" : "+";
                         fontRendererObj.drawString(symbol, x + width - 11, rowY + 3, ACCENT_COLOR);
-                        fontRendererObj.drawString(module.getName(), x + 5, rowY + 4, TEXT_COLOR);
+                        fontRendererObj.drawString(module.getName(), x + 5, rowY + 4, getPrimaryTextColor());
                         if (module.isEnabled()) {
                             if ("Lines".equals(ClientSettings.LAYOUT.getValue())) drawRect(x, rowY + 13, x + width, rowY + 14, getAccentColor());
                             else if ("Cards".equals(ClientSettings.LAYOUT.getValue())) drawOutline(x + 1, rowY + 1, x + width - 1, rowY + 13, getAccentColor());
@@ -481,7 +574,7 @@ for (Panel panel : panels) {
                             String bindText = listeningForKeybind == module ? "Press a key..." :
                                 "Keybind: " + (module.getKeybind() == 0 ? "None" : Keyboard.getKeyName(module.getKeybind()));
                             fontRendererObj.drawString(fontRendererObj.trimStringToWidth(bindText, width - 8), x + 4, bindY + 4,
-                                listeningForKeybind == module ? getAccentColor() : 0xFFD7DCE5);
+                                listeningForKeybind == module ? getAccentColor() : getMutedTextColor());
                         }
                         offset += 14;
                     }
