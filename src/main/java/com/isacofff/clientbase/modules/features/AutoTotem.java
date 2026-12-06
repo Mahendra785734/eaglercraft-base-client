@@ -51,7 +51,7 @@ public final class AutoTotem extends Module {
         if (mc.player.openContainer != mc.player.inventoryContainer) return;
 
         ItemStack offhand = mc.player.getHeldItemOffhand();
-        if (offhand.stackSize > 0 && offhand.getItem() == Items.TOTEM_OF_UNDYING) {
+        if (offhand.func_190916_E() > 0 && offhand.getItem() == Items.TOTEM_OF_UNDYING) {
             tickTimer = 0;
             return;
         }
@@ -77,7 +77,7 @@ public final class AutoTotem extends Module {
         // Player-container slots 9-35 are the main inventory; 36-44 are hotbar.
         for (int slot = 9; slot <= 44; slot++) {
             ItemStack stack = mc.player.inventoryContainer.getSlot(slot).getStack();
-            if (stack.stackSize > 0 && stack.getItem() == Items.TOTEM_OF_UNDYING) {
+            if (stack.func_190916_E() > 0 && stack.getItem() == Items.TOTEM_OF_UNDYING) {
                 return slot;
             }
         }
