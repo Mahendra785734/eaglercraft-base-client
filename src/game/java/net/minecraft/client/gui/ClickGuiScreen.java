@@ -39,7 +39,8 @@ public class ClickGuiScreen extends GuiScreen {
     private boolean searchFocused = false;
     private Category selectedCategory = null;
     private boolean favoritesOnly = false;
-    private static final String[] SIDEBAR_ITEMS = {"Home", "Favorites", "Combat", "Movement", "Player", "Render", "HUD", "World", "Misc", "Client Settings", "Edit HUD"};
+    private static final String[] SIDEBAR_ITEMS = {"Home", "Favorites", "Combat", "Movement", "Player", "Render", "World", "Misc"};
+    private static final String[] QUICK_ACTION_ICONS = {"⚒", "♟", "☑"};
 
     private ArrayList<Module> getVisibleModules(Category category) {
         ArrayList<Module> visible = new ArrayList<>();
@@ -249,8 +250,9 @@ public class ClickGuiScreen extends GuiScreen {
             drawRect(0, 62, this.width, 64, getAccentColor());
             fontRendererObj.drawString("NESYX", 12, 10, getClientColor());
             fontRendererObj.drawString("CLICKGUI", 58, 10, getMutedTextColor());
-            String[] tabLabels = {"Home", "Fav", "Combat", "Move", "Player", "Render", "HUD", "World", "Misc", "Client", "Edit HUD"};
-            int tabWidth = Math.max(40, (this.width - 24) / tabLabels.length);
+            String[] tabLabels = {"Home", "Fav", "Combat", "Move", "Player", "Render", "World", "Misc"};
+            int quickStartX = this.width - 88;
+            int tabWidth = Math.max(40, (quickStartX - 12) / tabLabels.length);
             for (int i = 0; i < tabLabels.length; i++) {
                 int tx = 12 + i * tabWidth;
                 boolean active = (i == 0 && selectedCategory == null && !favoritesOnly)
@@ -259,14 +261,13 @@ public class ClickGuiScreen extends GuiScreen {
                         || (i == 3 && selectedCategory == Category.Movement)
                         || (i == 4 && selectedCategory == Category.Player)
                         || (i == 5 && selectedCategory == Category.Render)
-                        || (i == 6 && selectedCategory == Category.HUD)
-                        || (i == 7 && selectedCategory == Category.World)
-                        || (i == 8 && selectedCategory == Category.Misc)
-                        || (i == 9 && selectedCategory == Category.Client);
+                        || (i == 6 && selectedCategory == Category.World)
+                        || (i == 7 && selectedCategory == Category.Misc);
                 if (active) drawRect(tx - 3, 31, tx + tabWidth - 4, 57, "Vanilla".equals(getGuiStyle()) ? 0xFF666666 : 0xFF263448);
                 fontRendererObj.drawString(fontRendererObj.trimStringToWidth(tabLabels[i], tabWidth - 7), tx, 40,
                         active ? getAccentColor() : getMutedTextColor());
             }
+            drawQuickActionButtons(quickStartX, 31, 24, 26);
         } else {
             int sideColor = "White".equals(ClientSettings.THEME.getValue()) ? 0xFFF0F1F3 : 0xD90D121B;
             drawRect(0, 0, 112, this.height, sideColor);
@@ -292,6 +293,7 @@ public class ClickGuiScreen extends GuiScreen {
                 if (active) drawRect(6, sy - 3, 105, sy + 16, "White".equals(ClientSettings.THEME.getValue()) ? 0xFFD4D7DC : 0xFF263448);
                 fontRendererObj.drawString(SIDEBAR_ITEMS[i], 13, sy, active ? getAccentColor() : (i == 1 ? PURPLE_ACCENT : getMutedTextColor()));
             }
+            drawQuickActionButtons(7, this.height - 34, 30, 24);
         }
         drawRect(this.width - 78, 8, this.width - 8, 27, 0xFFB88A3B);
         drawRect(this.width - 77, 9, this.width - 9, 26, 0xF0121722);
@@ -362,6 +364,42 @@ public class ClickGuiScreen extends GuiScreen {
         fontRendererObj.drawString("Right-click panel title to collapse.", x + 8, y + 158, getMutedTextColor());
     }
 
+    private void drawQuickActionButtons(int x, int y, int buttonWidth, int buttonHeight) {
+        for (int i = 0; i < QUICK_ACTION_ICONS.length; i++) {
+            int bx = x + i * (buttonWidth + 3);
+            boolean hovered = mouseXWithin(bx, y, buttonWidth, buttonHeight);
+            drawRect(bx, y, bx + buttonWidth, y + buttonHeight, hovered ? getEnabledColor() : getRowColor());
+            drawOutline(bx, y, bx + buttonWidth, y + buttonHeight, getOutlineColor());
+            String icon = QUICK_ACTION_ICONS[i];
+            int textWidth = fontRendererObj.getStringWidth(icon);
+            fontRendererObj.drawString(icon, bx + (buttonWidth - textWidth) / 2, y + (buttonHeight - 8) / 2, getPrimaryTextColor());
+        }
+    }
+
+    private boolean mouseXWithin(int x, int y, int w, int h) {
+        int mx = Mouse.getX() * this.width / this.mc.displayWidth;
+        int my = this.height - Mouse.getY() * this.height / this.mc.displayHeight - 1;
+        return mx >= x && mx <= x + w && my >= y && my <= y + h;
+    }
+
+    private void handleQuickAction(int index) {
+        searchFocused = false;
+        if (index == 0) {
+            favoritesOnly = false;
+            selectedCategory = Category.Client;
+        } else if (index == 1) {
+            mc.displayGuiScreen(new HudEditorScreen());
+            return;
+        } else {
+            favoritesOnly = false;
+            selectedCategory = Category.HUD;
+        }
+        panels.get(0).category = selectedCategory;
+        panels.get(0).x = getPanelX();
+        panels.get(0).y = getPanelY();
+        panels.get(0).scrollOffset = 0;
+    }
+
     @Override
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
 
@@ -371,18 +409,19 @@ public class ClickGuiScreen extends GuiScreen {
         int searchWidth = Math.min(desiredSearchWidth, this.width - searchBaseX - 28);
         int searchX = searchBaseX + Math.max(0, (this.width - searchBaseX - searchWidth) / 2);
         if (mouseButton == 0 && topTabs && mouseY >= 31 && mouseY <= 59) {
-            int tabWidth = Math.max(40, (this.width - 24) / SIDEBAR_ITEMS.length);
+            int quickStartX = this.width - 88;
+            if (mouseX >= quickStartX && mouseX <= this.width - 12) {
+                int action = (mouseX - quickStartX) / 27;
+                if (action >= 0 && action < 3) handleQuickAction(action);
+                return;
+            }
+            int tabWidth = Math.max(40, (quickStartX - 12) / SIDEBAR_ITEMS.length);
             int item = (mouseX - 12) / tabWidth;
             if (item >= 0 && item < SIDEBAR_ITEMS.length) {
-                if (item == 10) {
-                    searchFocused = false;
-                    mc.displayGuiScreen(new HudEditorScreen());
-                    return;
-                }
                 favoritesOnly = item == 1;
                 selectedCategory = item <= 1 ? null : item == 2 ? Category.Combat : item == 3 ? Category.Movement
                         : item == 4 ? Category.Player : item == 5 ? Category.Render
-                        : item == 6 ? Category.HUD : item == 7 ? Category.World : item == 8 ? Category.Misc : Category.Client;
+                        : item == 6 ? Category.World : Category.Misc;
                 panels.get(0).category = selectedCategory;
                 panels.get(0).x = getPanelX();
                 panels.get(0).y = getPanelY();
@@ -390,18 +429,18 @@ public class ClickGuiScreen extends GuiScreen {
             }
             return;
         }
+        if (mouseButton == 0 && !topTabs && mouseX >= 7 && mouseX <= 105 && mouseY >= this.height - 34 && mouseY <= this.height - 10) {
+            int action = (mouseX - 7) / 33;
+            if (action >= 0 && action < 3) handleQuickAction(action);
+            return;
+        }
         if (mouseButton == 0 && !topTabs && mouseX >= 0 && mouseX <= 112 && mouseY >= 39 && mouseY <= 42 + SIDEBAR_ITEMS.length * 21) {
             int item = (mouseY - 39) / 21;
             if (item >= 0 && item < SIDEBAR_ITEMS.length) {
-                if (item == 10) {
-                    searchFocused = false;
-                    mc.displayGuiScreen(new HudEditorScreen());
-                    return;
-                }
                 favoritesOnly = item == 1;
                 selectedCategory = item <= 1 ? null : item == 2 ? Category.Combat : item == 3 ? Category.Movement
                         : item == 4 ? Category.Player : item == 5 ? Category.Render
-                        : item == 6 ? Category.HUD : item == 7 ? Category.World : item == 8 ? Category.Misc : Category.Client;
+                        : item == 6 ? Category.World : Category.Misc;
                 panels.get(0).category = selectedCategory;
                 panels.get(0).x = getPanelX();
                 panels.get(0).y = getPanelY();
