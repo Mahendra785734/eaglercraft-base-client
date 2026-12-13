@@ -16,7 +16,7 @@ public class ModuleList extends Module {
             "MATCH", "GOLD", "TEAL", "BLUE", "PINK", "PURPLE", "WHITE", "GREEN", "ORANGE", "RAINBOW");
 
     public ModuleList() {
-        super("ActiveModules", Category.Client);
+        super("ActiveModules", Category.Render);
         this.description = "Displays enabled modules with editable colors, backgrounds, and accents.";
         settings.add(color);
         settings.add(background);

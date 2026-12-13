@@ -161,7 +161,7 @@ public class GuiMainMenu extends GuiScreen {
 		backgroundTexture2 = this.mc.getTextureManager().getDynamicTextureLocation("background", viewportTexture2);
 		this.field_193978_M = this.fontRendererObj.getStringWidth("Resources copyright Mojang AB");
 		this.field_193979_N = this.width - this.field_193978_M - 2;
-		int menuX = this.width / 2 - 145;
+		int menuX = Math.max(18, this.width / 2 - 145);
 		int menuY = this.height / 2 - 54;
 		if (this.mc.isDemo()) this.addDemoButtons(menuY, 40);
 		else this.addSingleplayerMultiplayerButtons(menuY, 40);
