@@ -63,7 +63,7 @@ public final class AutoMace extends Module {
     }
 
     public boolean isReady() {
-        return enabled && ready;
+        return isEnabled() && ready;
     }
 
     public float getCurrentFallDistance() {
