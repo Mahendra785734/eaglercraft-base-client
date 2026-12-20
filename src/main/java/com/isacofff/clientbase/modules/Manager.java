@@ -15,6 +15,7 @@ public class Manager {
         modules.add(new AutoCrystal());
         modules.add(new KillAura());
         modules.add(new AutoTotem());
+        modules.add(new AutoMace());
         modules.add(new TpAura());
         modules.add(new TriggerBot());
         modules.add(new ChestESP());
